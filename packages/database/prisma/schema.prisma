@@ -74,19 +74,35 @@ model OrganizationMember {
 }
 
 model Game {
-  id             String   @id @default(cuid())
-  slug           String   @unique
-  name           String
-  logoUrl        String?
-  category       String?
-  playersPerTeam Int
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  logoUrl   String?
+  category  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
+  modes   GameMode[]
   rules   GameRule[]
   players Player[]
   teams   Team[]
+}
+
+model GameMode {
+  id          String  @id @default(cuid())
+  gameId      String
+  slug        String
+  name        String
+  description String?
+  minTeamSize Int
+  maxTeamSize Int
+  sortOrder   Int     @default(0)
+
+  game  Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  teams Team[]
+
+  @@unique([gameId, slug])
 }
 
 model GameRule {
@@ -122,6 +138,7 @@ model Player {
 model Team {
   id          String   @id @default(cuid())
   gameId      String
+  gameModeId  String
   name        String
   description String?
   logoUrl     String?
@@ -130,11 +147,13 @@ model Team {
   updatedAt   DateTime @updatedAt
 
   game      Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  gameMode  GameMode     @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
   createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   members   TeamMember[]
 
   @@unique([gameId, name])
   @@index([createdById])
+  @@index([gameModeId])
 }
 
 model TeamMember {
