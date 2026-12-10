@@ -6,3 +6,148 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum PlatformRole {
+  SUPER_ADMIN
+  USER
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum OrganizationRole {
+  OWNER
+  COMPETITION_ADMIN
+}
+
+enum TeamMemberRole {
+  CAPTAIN
+  MANAGER
+  PLAYER
+  SUBSTITUTE
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  emailVerifiedAt DateTime?
+  passwordHash    String?
+  displayName     String
+  avatarUrl       String?
+  platformRole    PlatformRole  @default(USER)
+  status          AccountStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  organizationMemberships OrganizationMember[]
+  players                 Player[]
+  teamsCreated            Team[]
+}
+
+model Organization {
+  id          String        @id @default(cuid())
+  name        String
+  slug        String        @unique
+  description String?
+  logoUrl     String?
+  status      AccountStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  members OrganizationMember[]
+}
+
+model OrganizationMember {
+  id             String           @id @default(cuid())
+  organizationId String
+  userId         String
+  role           OrganizationRole
+  createdAt      DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+}
+
+model Game {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  logoUrl        String?
+  category       String?
+  playersPerTeam Int
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  rules   GameRule[]
+  players Player[]
+  teams   Team[]
+}
+
+model GameRule {
+  id          String  @id @default(cuid())
+  gameId      String
+  key         String
+  value       Json
+  description String?
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, key])
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  userId    String?
+  gameId    String
+  nickname  String
+  avatarUrl String?
+  inGameId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  game            Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  teamMemberships TeamMember[]
+
+  @@unique([userId, gameId])
+  @@index([gameId])
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  gameId      String
+  name        String
+  description String?
+  logoUrl     String?
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  game      Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  members   TeamMember[]
+
+  @@unique([gameId, name])
+  @@index([createdById])
+}
+
+model TeamMember {
+  id       String         @id @default(cuid())
+  teamId   String
+  playerId String
+  role     TeamMemberRole @default(PLAYER)
+  joinedAt DateTime       @default(now())
+  leftAt   DateTime?
+
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([playerId])
+}
