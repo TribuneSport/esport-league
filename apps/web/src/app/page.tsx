@@ -52,6 +52,7 @@ export default async function Home() {
         </div>
       </div>
 
+      <nav className="mt-8 flex gap-4 text-sm"><Link href="/equipes" className="text-blue-300 underline">Équipes</Link><Link href="/organisations" className="text-blue-300 underline">Organisations</Link></nav>
       <h2 className="mt-10 text-xl font-semibold">Jeux disponibles</h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
@@ -59,7 +60,7 @@ export default async function Home() {
             key={game.id}
             className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
           >
-            <p className="font-semibold">{game.name}</p>
+            <Link href={`/jeux/${game.slug}`} className="font-semibold text-white hover:text-blue-300 hover:underline">{game.name}</Link>
             <p className="text-sm text-gray-400">{game.category}</p>
             <ul className="mt-3 space-y-1">
               {game.modes.map((mode) => (
