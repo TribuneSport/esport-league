@@ -102,6 +102,27 @@ export default async function CompetitionPage({
         </form>
       )}
 
+      {isAdmin && (
+        <div className="mt-4 flex gap-3 text-sm">
+          <Link
+            href={`/competitions/${competition.id}/modifier`}
+            className="rounded-md border border-blue-500/40 px-3 py-1 text-blue-200 hover:bg-blue-500/10"
+          >
+            Modifier
+          </Link>
+          {["DRAFT", "REGISTRATION_OPEN", "REGISTRATION_CLOSED"].includes(
+            competition.status,
+          ) && (
+            <Link
+              href={`/competitions/${competition.id}/supprimer`}
+              className="rounded-md border border-red-500/40 px-3 py-1 text-red-300 hover:bg-red-500/10"
+            >
+              Supprimer
+            </Link>
+          )}
+        </div>
+      )}
+
       {competition.description && (
         <p className="mt-6 max-w-xl text-gray-300">{competition.description}</p>
       )}
