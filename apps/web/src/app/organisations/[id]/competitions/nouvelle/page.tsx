@@ -92,6 +92,42 @@ export default async function NouvelleCompetitionPage({
           />
         </div>
 
+        <div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>
+                Joueurs max par équipe (facultatif)
+              </label>
+              <input
+                name="maxPlayersPerTeam"
+                type="number"
+                min={1}
+                max={50}
+                placeholder="Valeur du mode de jeu"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass}>
+                Dont remplaçants max (facultatif)
+              </label>
+              <input
+                name="maxSubstitutesPerTeam"
+                type="number"
+                min={0}
+                max={49}
+                placeholder="Non limité"
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <p className="mt-1 text-xs text-gray-400">
+            Si renseignés, ces nombres remplacent ceux du mode de jeu. Les
+            remplaçants sont compris dans le nombre maximal de joueurs de
+            l’équipe.
+          </p>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass}>Date de début</label>

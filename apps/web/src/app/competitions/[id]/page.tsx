@@ -108,6 +108,19 @@ export default async function CompetitionPage({
 
       <dl className="mt-6 grid max-w-xl grid-cols-2 gap-3 text-sm">
         <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+          <dt className="text-gray-400">Effectif max par équipe</dt>
+          <dd className="font-semibold">
+            {competition.maxPlayersPerTeam ?? competition.gameMode.maxTeamSize}
+            {competition.maxPlayersPerTeam === null ? " (mode de jeu)" : ""}
+          </dd>
+        </div>
+        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+          <dt className="text-gray-400">Remplaçants max (inclus)</dt>
+          <dd className="font-semibold">
+            {competition.maxSubstitutesPerTeam ?? "Non limité"}
+          </dd>
+        </div>
+        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
           <dt className="text-gray-400">Équipes maximum</dt>
           <dd className="font-semibold">{competition.maxTeams}</dd>
         </div>

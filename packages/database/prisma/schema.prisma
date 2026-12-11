@@ -246,26 +246,28 @@ enum CompetitionStatus {
 }
 
 model Competition {
-  id             String                @id @default(cuid())
-  organizationId String
-  gameId         String
-  gameModeId     String
-  name           String
-  description    String?
-  logoUrl        String?
-  rules          String?
-  format         CompetitionFormat
-  visibility     CompetitionVisibility @default(PUBLIC)
-  status         CompetitionStatus     @default(DRAFT)
-  maxTeams       Int
-  startsAt       DateTime?
-  endsAt         DateTime?
-  pointsWin      Int                   @default(3)
-  pointsDraw     Int                   @default(1)
-  pointsLoss     Int                   @default(0)
-  createdById    String
-  createdAt      DateTime              @default(now())
-  updatedAt      DateTime              @updatedAt
+  id                    String                @id @default(cuid())
+  organizationId        String
+  gameId                String
+  gameModeId            String
+  name                  String
+  description           String?
+  logoUrl               String?
+  rules                 String?
+  format                CompetitionFormat
+  visibility            CompetitionVisibility @default(PUBLIC)
+  status                CompetitionStatus     @default(DRAFT)
+  maxTeams              Int
+  maxPlayersPerTeam     Int?
+  maxSubstitutesPerTeam Int?
+  startsAt              DateTime?
+  endsAt                DateTime?
+  pointsWin             Int                   @default(3)
+  pointsDraw            Int                   @default(1)
+  pointsLoss            Int                   @default(0)
+  createdById           String
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   game         Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
