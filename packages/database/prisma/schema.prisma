@@ -45,6 +45,7 @@ model User {
   teamsCreated            Team[]
   sessions                Session[]
   accounts                Account[]
+  competitionsCreated     Competition[]
 }
 
 model Organization {
@@ -57,7 +58,8 @@ model Organization {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
-  members OrganizationMember[]
+  members      OrganizationMember[]
+  competitions Competition[]
 }
 
 model OrganizationMember {
@@ -84,10 +86,11 @@ model Game {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  modes   GameMode[]
-  rules   GameRule[]
-  players Player[]
-  teams   Team[]
+  modes        GameMode[]
+  rules        GameRule[]
+  players      Player[]
+  teams        Team[]
+  competitions Competition[]
 }
 
 model GameMode {
@@ -100,8 +103,9 @@ model GameMode {
   maxTeamSize Int
   sortOrder   Int     @default(0)
 
-  game  Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  teams Team[]
+  game         Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  teams        Team[]
+  competitions Competition[]
 
   @@unique([gameId, slug])
 }
@@ -216,4 +220,58 @@ model Verification {
   updatedAt  DateTime @default(now()) @updatedAt
 
   @@index([identifier])
+}
+
+enum CompetitionFormat {
+  LEAGUE
+  LEAGUE_HOME_AWAY
+  KNOCKOUT
+  GROUPS
+  GROUPS_KNOCKOUT
+  PLAYOFFS
+}
+
+enum CompetitionVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum CompetitionStatus {
+  DRAFT
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  IN_PROGRESS
+  FINISHED
+  CANCELLED
+}
+
+model Competition {
+  id             String                @id @default(cuid())
+  organizationId String
+  gameId         String
+  gameModeId     String
+  name           String
+  description    String?
+  logoUrl        String?
+  rules          String?
+  format         CompetitionFormat
+  visibility     CompetitionVisibility @default(PUBLIC)
+  status         CompetitionStatus     @default(DRAFT)
+  maxTeams       Int
+  startsAt       DateTime?
+  endsAt         DateTime?
+  pointsWin      Int                   @default(3)
+  pointsDraw     Int                   @default(1)
+  pointsLoss     Int                   @default(0)
+  createdById    String
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  game         Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  gameMode     GameMode     @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
+  createdBy    User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([gameId, status])
 }

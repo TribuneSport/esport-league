@@ -52,7 +52,7 @@ export default async function Home() {
         </div>
       </div>
 
-      <nav className="mt-8 flex gap-4 text-sm"><Link href="/equipes" className="text-blue-300 underline">Équipes</Link><Link href="/organisations" className="text-blue-300 underline">Organisations</Link></nav>
+      <nav className="mt-8 flex gap-4 text-sm"><Link href="/equipes" className="text-blue-300 underline">Équipes</Link><Link href="/competitions" className="text-blue-300 underline">Compétitions</Link><Link href="/organisations" className="text-blue-300 underline">Organisations</Link></nav>
       <h2 className="mt-10 text-xl font-semibold">Jeux disponibles</h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
