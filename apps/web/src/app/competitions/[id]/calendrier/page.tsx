@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
+import { formatParis } from "@/lib/datetime";
 
 export const dynamic = "force-dynamic";
 
@@ -75,32 +76,22 @@ export default async function CalendrierPage({
             <h2 className="text-lg font-semibold text-blue-200">{round.name}</h2>
             <ul className="mt-3 space-y-2">
               {round.matches.map((m) => (
-                <li
-                  key={m.id}
-                  className="flex items-center justify-between gap-3 text-sm"
-                >
-                  <span>
-                    {m.homeTeam ? (
-                      <Link href={`/equipes/${m.homeTeam.id}`} className="hover:underline">
-                        {m.homeTeam.name}
-                      </Link>
-                    ) : (
-                      "À définir"
-                    )}
-                    <span className="text-gray-500"> vs </span>
-                    {m.awayTeam ? (
-                      <Link href={`/equipes/${m.awayTeam.id}`} className="hover:underline">
-                        {m.awayTeam.name}
-                      </Link>
-                    ) : (
-                      "À définir"
-                    )}
-                  </span>
-                  <span className="whitespace-nowrap text-xs text-gray-400">
-                    {m.scheduledAt
-                      ? m.scheduledAt.toLocaleString("fr-FR")
-                      : (matchStatusLabels[m.status] ?? m.status)}
-                  </span>
+                <li key={m.id}>
+                  <Link
+                    href={`/matchs/${m.id}`}
+                    className="flex items-center justify-between gap-3 rounded-md px-2 py-1 text-sm hover:bg-blue-500/10"
+                  >
+                    <span>
+                      {m.homeTeam?.name ?? "À définir"}
+                      <span className="text-gray-500"> vs </span>
+                      {m.awayTeam?.name ?? "À définir"}
+                    </span>
+                    <span className="whitespace-nowrap text-xs text-gray-400">
+                      {m.scheduledAt
+                        ? formatParis(m.scheduledAt)
+                        : (matchStatusLabels[m.status] ?? m.status)}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
