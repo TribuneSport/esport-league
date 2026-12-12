@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@esport/competition-engine": "workspace:*",
     "@esport/database": "workspace:*",
     "better-auth": "^1.7.30",
     "next": "16.5.1",

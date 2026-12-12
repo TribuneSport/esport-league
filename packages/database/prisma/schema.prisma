@@ -156,6 +156,8 @@ model Team {
   createdBy     User                      @relation(fields: [createdById], references: [id], onDelete: Restrict)
   members       TeamMember[]
   registrations CompetitionRegistration[]
+  homeMatches   Match[]                   @relation("MatchHome")
+  awayMatches   Match[]                   @relation("MatchAway")
 
   @@unique([gameId, name])
   @@index([createdById])
@@ -275,6 +277,9 @@ model Competition {
   gameMode      GameMode                  @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
   createdBy     User                      @relation(fields: [createdById], references: [id], onDelete: Restrict)
   registrations CompetitionRegistration[]
+  draws         Draw[]
+  rounds        Round[]
+  matches       Match[]
 
   @@index([organizationId])
   @@index([gameId, status])
@@ -306,4 +311,76 @@ model CompetitionRegistration {
   @@unique([competitionId, teamId])
   @@index([teamId])
   @@index([competitionId, status])
+}
+
+enum DrawMethod {
+  RANDOM
+}
+
+enum DrawStatus {
+  PROPOSED
+  VALIDATED
+  DISCARDED
+}
+
+enum MatchStatus {
+  TO_SCHEDULE
+  SCHEDULED
+  AWAITING_RESULT
+  VERIFICATION_NEEDED
+  DISPUTED
+  VALIDATED
+  FORFEIT
+  CANCELLED
+}
+
+model Draw {
+  id            String     @id @default(cuid())
+  competitionId String
+  method        DrawMethod @default(RANDOM)
+  seed          String
+  status        DrawStatus @default(PROPOSED)
+  order         Json
+  createdById   String
+  createdAt     DateTime   @default(now())
+  validatedAt   DateTime?
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+
+  @@index([competitionId, status])
+}
+
+model Round {
+  id            String @id @default(cuid())
+  competitionId String
+  number        Int
+  name          String
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  matches     Match[]
+
+  @@unique([competitionId, number])
+}
+
+model Match {
+  id            String      @id @default(cuid())
+  competitionId String
+  roundId       String
+  homeTeamId    String?
+  awayTeamId    String?
+  status        MatchStatus @default(TO_SCHEDULE)
+  scheduledAt   DateTime?
+  position      Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  round       Round       @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  homeTeam    Team?       @relation("MatchHome", fields: [homeTeamId], references: [id], onDelete: Restrict)
+  awayTeam    Team?       @relation("MatchAway", fields: [awayTeamId], references: [id], onDelete: Restrict)
+
+  @@index([competitionId])
+  @@index([roundId])
+  @@index([homeTeamId])
+  @@index([awayTeamId])
 }

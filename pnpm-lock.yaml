@@ -10,6 +10,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@esport/competition-engine':
+        specifier: workspace:*
+        version: link:../../packages/competition-engine
       '@esport/database':
         specifier: workspace:*
         version: link:../../packages/database

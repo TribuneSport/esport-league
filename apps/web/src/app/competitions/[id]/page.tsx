@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { formatLabels, statusLabels, visibilityLabels } from "@/lib/labels";
 import { setCompetitionStatus } from "./actions";
 import { RegistrationsSection } from "@/components/registrations-section";
+import { DrawSection } from "@/components/draw-section";
 
 export const dynamic = "force-dynamic";
 
@@ -83,6 +84,18 @@ export default async function CompetitionPage({
           {visibilityLabels[competition.visibility] ?? competition.visibility}
         </span>
       </div>
+
+      {(competition.status === "IN_PROGRESS" ||
+        competition.status === "FINISHED") && (
+        <div className="mt-4">
+          <Link
+            href={`/competitions/${competition.id}/calendrier`}
+            className="inline-block rounded-md bg-blue-500 px-4 py-2 text-sm font-semibold hover:bg-blue-400"
+          >
+            Voir le calendrier
+          </Link>
+        </div>
+      )}
 
       {erreur && (
         <p className="mt-6 max-w-xl rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
@@ -172,6 +185,7 @@ export default async function CompetitionPage({
       )}
 
       <RegistrationsSection competition={competition} isAdmin={isAdmin} />
+      <DrawSection competition={competition} isAdmin={isAdmin} />
     </main>
   );
 }
