@@ -151,10 +151,11 @@ model Team {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  game      Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
-  gameMode  GameMode     @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
-  createdBy User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  members   TeamMember[]
+  game          Game                      @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  gameMode      GameMode                  @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
+  createdBy     User                      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  members       TeamMember[]
+  registrations CompetitionRegistration[]
 
   @@unique([gameId, name])
   @@index([createdById])
@@ -269,11 +270,40 @@ model Competition {
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  game         Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
-  gameMode     GameMode     @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
-  createdBy    User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  organization  Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  game          Game                      @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  gameMode      GameMode                  @relation(fields: [gameModeId], references: [id], onDelete: Restrict)
+  createdBy     User                      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  registrations CompetitionRegistration[]
 
   @@index([organizationId])
   @@index([gameId, status])
+}
+
+enum RegistrationStatus {
+  PENDING
+  ACCEPTED
+  REFUSED
+  WAITLISTED
+  WITHDRAWN
+}
+
+model CompetitionRegistration {
+  id            String             @id @default(cuid())
+  competitionId String
+  teamId        String
+  status        RegistrationStatus @default(PENDING)
+  message       String?
+  requestedAt   DateTime           @default(now())
+  decidedAt     DateTime?
+  decidedById   String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  team        Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([competitionId, teamId])
+  @@index([teamId])
+  @@index([competitionId, status])
 }

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@esport/database";
 import { requireUser } from "@/lib/session";
+import { getRosterConstraints } from "@/lib/roster";
 
 function fail(teamId: string, message: string): never {
   redirect(`/equipes/${teamId}?erreur=${encodeURIComponent(message)}`);
@@ -65,6 +66,25 @@ export async function addPlayer(formData: FormData) {
   });
   if (duplicate) fail(teamId, "Un joueur de l’équipe porte déjà ce pseudo.");
 
+  const constraints = await getRosterConstraints(teamId);
+  if (activeCount >= constraints.maxTotal) {
+    fail(
+      teamId,
+      `L’équipe est inscrite à une compétition qui limite l’effectif à ${constraints.maxTotal} joueurs (remplaçants inclus).`,
+    );
+  }
+  if (role === "SUBSTITUTE" && constraints.maxSubstitutes !== null) {
+    const substituteCount = await prisma.teamMember.count({
+      where: { teamId, leftAt: null, role: "SUBSTITUTE" },
+    });
+    if (substituteCount >= constraints.maxSubstitutes) {
+      fail(
+        teamId,
+        `L’équipe est inscrite à une compétition qui limite les remplaçants à ${constraints.maxSubstitutes}.`,
+      );
+    }
+  }
+
   await prisma.$transaction(async (tx) => {
     const player = await tx.player.create({
       data: { gameId: team.gameId, nickname, inGameId: inGameId || null },
@@ -86,6 +106,16 @@ export async function removeMember(formData: FormData) {
     where: { id: memberId, teamId, leftAt: null },
   });
   if (!member) fail(teamId, "Membre introuvable.");
+  const removeConstraints = await getRosterConstraints(teamId);
+  const currentCount = await prisma.teamMember.count({
+    where: { teamId, leftAt: null },
+  });
+  if (currentCount - 1 < removeConstraints.minTotal) {
+    fail(
+      teamId,
+      `Retirer ce joueur placerait l’équipe sous l’effectif minimum (${removeConstraints.minTotal}) d’une compétition à laquelle elle est inscrite.`,
+    );
+  }
   if (member.role === "CAPTAIN") {
     fail(
       teamId,

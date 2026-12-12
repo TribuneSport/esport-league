@@ -125,6 +125,46 @@ export async function updateCompetition(formData: FormData) {
     );
   }
 
+  const newMaxTeams =
+    typeof data.maxTeams === "number" ? data.maxTeams : competition.maxTeams;
+  const acceptedCount = await prisma.competitionRegistration.count({
+    where: { competitionId: id, status: "ACCEPTED" },
+  });
+  if (newMaxTeams < acceptedCount) {
+    fail(
+      id,
+      `${acceptedCount} équipe(s) sont déjà acceptées : le nombre maximal d’équipes ne peut pas être inférieur.`,
+    );
+  }
+
+  const registered = await prisma.competitionRegistration.findMany({
+    where: {
+      competitionId: id,
+      status: { in: ["PENDING", "ACCEPTED", "WAITLISTED"] },
+    },
+    include: {
+      team: {
+        include: { members: { where: { leftAt: null }, select: { role: true } } },
+      },
+    },
+  });
+  for (const r of registered) {
+    const total = r.team.members.length;
+    const subs = r.team.members.filter((m) => m.role === "SUBSTITUTE").length;
+    if (total > totalCap) {
+      fail(
+        id,
+        `L’équipe « ${r.team.name} » compte ${total} joueurs : l’effectif maximal ne peut pas descendre sous ce nombre.`,
+      );
+    }
+    if (maxSubs !== null && subs > maxSubs) {
+      fail(
+        id,
+        `L’équipe « ${r.team.name} » compte ${subs} remplaçant(s) : la limite ne peut pas descendre sous ce nombre.`,
+      );
+    }
+  }
+
   await prisma.competition.update({ where: { id }, data });
 
   redirect(`/competitions/${id}`);

@@ -4,6 +4,7 @@ import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { formatLabels, statusLabels, visibilityLabels } from "@/lib/labels";
 import { setCompetitionStatus } from "./actions";
+import { RegistrationsSection } from "@/components/registrations-section";
 
 export const dynamic = "force-dynamic";
 
@@ -170,10 +171,7 @@ export default async function CompetitionPage({
         </>
       )}
 
-      <h2 className="mt-8 text-xl font-semibold">Équipes inscrites</h2>
-      <p className="mt-2 text-gray-400">
-        Les inscriptions des équipes arrivent à la prochaine étape.
-      </p>
+      <RegistrationsSection competition={competition} isAdmin={isAdmin} />
     </main>
   );
 }
