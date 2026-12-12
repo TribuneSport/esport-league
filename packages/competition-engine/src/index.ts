@@ -142,3 +142,175 @@ export function compareReports(
   }
   return "MATCH";
 }
+
+export type MatchResult = {
+  homeTeamId: string;
+  awayTeamId: string;
+  homeScore: number;
+  awayScore: number;
+};
+
+export type StandingsConfig = {
+  pointsWin: number;
+  pointsDraw: number;
+  pointsLoss: number;
+  tiebreakers: readonly string[];
+};
+
+export type FormResult = "W" | "D" | "L";
+
+export type StandingRow = {
+  teamId: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  scoreFor: number;
+  scoreAgainst: number;
+  difference: number;
+  points: number;
+  form: FormResult[];
+};
+
+function emptyRow(teamId: string): StandingRow {
+  return {
+    teamId,
+    played: 0,
+    wins: 0,
+    draws: 0,
+    losses: 0,
+    scoreFor: 0,
+    scoreAgainst: 0,
+    difference: 0,
+    points: 0,
+    form: [],
+  };
+}
+
+function applyResult(
+  row: StandingRow,
+  scored: number,
+  conceded: number,
+  config: StandingsConfig,
+): void {
+  row.played += 1;
+  row.scoreFor += scored;
+  row.scoreAgainst += conceded;
+  row.difference = row.scoreFor - row.scoreAgainst;
+  if (scored > conceded) {
+    row.wins += 1;
+    row.points += config.pointsWin;
+    row.form.push("W");
+  } else if (scored === conceded) {
+    row.draws += 1;
+    row.points += config.pointsDraw;
+    row.form.push("D");
+  } else {
+    row.losses += 1;
+    row.points += config.pointsLoss;
+    row.form.push("L");
+  }
+}
+
+function buildRows(
+  teamIds: readonly string[],
+  results: readonly MatchResult[],
+  config: StandingsConfig,
+): Map<string, StandingRow> {
+  const rows = new Map<string, StandingRow>();
+  for (const id of teamIds) rows.set(id, emptyRow(id));
+  for (const r of results) {
+    const home = rows.get(r.homeTeamId);
+    const away = rows.get(r.awayTeamId);
+    if (!home || !away) continue;
+    applyResult(home, r.homeScore, r.awayScore, config);
+    applyResult(away, r.awayScore, r.homeScore, config);
+  }
+  return rows;
+}
+
+function compareTuples(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+// Trie par valeur décroissante et regroupe les équipes à égalité.
+function splitByTuple(ids: string[], tupleOf: (id: string) => number[]): string[][] {
+  const sorted = [...ids].sort((a, b) => compareTuples(tupleOf(b), tupleOf(a)));
+  const groups: string[][] = [];
+  for (const id of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && compareTuples(tupleOf(last[0]), tupleOf(id)) === 0) {
+      last.push(id);
+    } else {
+      groups.push([id]);
+    }
+  }
+  return groups;
+}
+
+const DIFFERENCE_KEYS = new Set([
+  "goal_difference",
+  "round_difference",
+  "map_difference",
+  "game_difference",
+  "score_difference",
+]);
+const SCORE_FOR_KEYS = new Set(["goals_for", "score_for"]);
+
+// Classement : points, puis critères de départage dans l'ordre configuré.
+// Si des équipes restent à égalité, l'ordre de la liste fournie fait foi.
+export function computeStandings(
+  teamIds: readonly string[],
+  results: readonly MatchResult[],
+  config: StandingsConfig,
+): StandingRow[] {
+  const rows = buildRows(teamIds, results, config);
+  const order = new Map<string, number>();
+  teamIds.forEach((id, index) => order.set(id, index));
+  const rowOf = (id: string): StandingRow => rows.get(id) as StandingRow;
+
+  let tiers: string[][] = splitByTuple([...teamIds], (id) => [rowOf(id).points]);
+
+  for (const key of config.tiebreakers) {
+    const next: string[][] = [];
+    for (const tier of tiers) {
+      if (tier.length < 2) {
+        next.push(tier);
+      } else if (DIFFERENCE_KEYS.has(key)) {
+        next.push(...splitByTuple(tier, (id) => [rowOf(id).difference]));
+      } else if (SCORE_FOR_KEYS.has(key)) {
+        next.push(...splitByTuple(tier, (id) => [rowOf(id).scoreFor]));
+      } else if (key === "wins") {
+        next.push(...splitByTuple(tier, (id) => [rowOf(id).wins]));
+      } else if (key === "head_to_head") {
+        const inTier = new Set(tier);
+        const mini = buildRows(
+          tier,
+          results.filter((r) => inTier.has(r.homeTeamId) && inTier.has(r.awayTeamId)),
+          config,
+        );
+        next.push(
+          ...splitByTuple(tier, (id) => {
+            const m = mini.get(id) as StandingRow;
+            return [m.points, m.difference, m.scoreFor];
+          }),
+        );
+      } else {
+        next.push(tier);
+      }
+    }
+    tiers = next;
+  }
+
+  const ordered = tiers.flatMap((tier) =>
+    [...tier].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)),
+  );
+  return ordered.map((id) => {
+    const row = rowOf(id);
+    return { ...row, form: row.form.slice(-5) };
+  });
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compareReports, drawRandomOrder, generateRoundRobin, shuffle } from "./index.ts";
+import { compareReports, computeStandings, drawRandomOrder, generateRoundRobin, shuffle } from "./index.ts";
 
 const teams = (n: number) => Array.from({ length: n }, (_, i) => `T${i + 1}`);
 const pairKey = (a: string, b: string) => [a, b].sort().join("|");
@@ -126,4 +126,80 @@ test("comparaison : minutes exigées, avec et sans tolérance", () => {
   const tolerant = { requireScorers: true, requireScorerMinutes: true, minuteTolerance: 1 };
   assert.equal(compareReports(a, b, exact), "DETAILS_MISMATCH");
   assert.equal(compareReports(a, b, tolerant), "MATCH");
+});
+
+const config = (tiebreakers: string[]) => ({
+  pointsWin: 3,
+  pointsDraw: 1,
+  pointsLoss: 0,
+  tiebreakers,
+});
+const result = (home: string, away: string, homeScore: number, awayScore: number) => ({
+  homeTeamId: home,
+  awayTeamId: away,
+  homeScore,
+  awayScore,
+});
+
+test("classement : points, différence et forme", () => {
+  const rows = computeStandings(
+    ["A", "B", "C"],
+    [result("A", "B", 2, 0), result("B", "C", 1, 0), result("A", "C", 1, 1)],
+    config(["goal_difference", "goals_for", "head_to_head"]),
+  );
+  assert.deepEqual(rows.map((r) => r.teamId), ["A", "B", "C"]);
+  assert.equal(rows[0].points, 4);
+  assert.equal(rows[0].played, 2);
+  assert.equal(rows[0].scoreFor, 3);
+  assert.equal(rows[0].scoreAgainst, 1);
+  assert.equal(rows[0].difference, 2);
+  assert.deepEqual(rows[0].form, ["W", "D"]);
+  assert.equal(rows[1].points, 3);
+  assert.equal(rows[2].points, 1);
+});
+
+test("classement : barème personnalisé", () => {
+  const rows = computeStandings(
+    ["A", "B", "C"],
+    [result("A", "B", 2, 0), result("B", "C", 1, 0), result("A", "C", 1, 1)],
+    { pointsWin: 2, pointsDraw: 1, pointsLoss: 0, tiebreakers: [] },
+  );
+  assert.deepEqual(rows.map((r) => r.points), [3, 2, 1]);
+});
+
+test("classement : le départage suit l'ordre configuré", () => {
+  const results = [
+    result("A", "B", 1, 0),
+    result("A", "C", 0, 0),
+    result("B", "C", 5, 0),
+    result("B", "D", 0, 0),
+  ];
+  const teams = ["A", "B", "C", "D"];
+  const byDifference = computeStandings(teams, results, config(["goal_difference"]));
+  assert.deepEqual(byDifference.slice(0, 2).map((r) => r.teamId), ["B", "A"]);
+  const byHeadToHead = computeStandings(teams, results, config(["head_to_head"]));
+  assert.deepEqual(byHeadToHead.slice(0, 2).map((r) => r.teamId), ["A", "B"]);
+});
+
+test("classement : égalité parfaite, l'ordre fourni fait foi", () => {
+  const rows = computeStandings(
+    ["C", "A", "B"],
+    [result("A", "B", 1, 0), result("B", "C", 1, 0), result("C", "A", 1, 0)],
+    config(["goal_difference", "goals_for", "head_to_head"]),
+  );
+  assert.deepEqual(rows.map((r) => r.teamId), ["C", "A", "B"]);
+});
+
+test("classement : les équipes inconnues sont ignorées", () => {
+  const rows = computeStandings(["A", "B"], [result("A", "Z", 3, 0)], config([]));
+  assert.equal(rows[0].played, 0);
+  assert.equal(rows[1].played, 0);
+});
+
+test("classement : la forme ne garde que les 5 derniers matchs", () => {
+  const results = Array.from({ length: 7 }, () => result("A", "B", 1, 0));
+  const rows = computeStandings(["A", "B"], results, config([]));
+  assert.equal(rows[0].teamId, "A");
+  assert.equal(rows[0].form.length, 5);
+  assert.deepEqual(rows[1].form, ["L", "L", "L", "L", "L"]);
 });

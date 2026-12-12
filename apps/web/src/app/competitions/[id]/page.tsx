@@ -7,6 +7,7 @@ import { setCompetitionStatus } from "./actions";
 import { RegistrationsSection } from "@/components/registrations-section";
 import { DrawSection } from "@/components/draw-section";
 import { DisputesSection } from "@/components/disputes-section";
+import { ProgressSection } from "@/components/progress-section";
 
 export const dynamic = "force-dynamic";
 
@@ -88,12 +89,18 @@ export default async function CompetitionPage({
 
       {(competition.status === "IN_PROGRESS" ||
         competition.status === "FINISHED") && (
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-3">
           <Link
             href={`/competitions/${competition.id}/calendrier`}
             className="inline-block rounded-md bg-blue-500 px-4 py-2 text-sm font-semibold hover:bg-blue-400"
           >
             Voir le calendrier
+          </Link>
+          <Link
+            href={`/competitions/${competition.id}/classement`}
+            className="inline-block rounded-md border border-blue-500/40 px-4 py-2 text-sm text-blue-200 hover:bg-blue-500/10"
+          >
+            Classement
           </Link>
         </div>
       )}
@@ -188,6 +195,7 @@ export default async function CompetitionPage({
       <RegistrationsSection competition={competition} isAdmin={isAdmin} />
       <DrawSection competition={competition} isAdmin={isAdmin} />
       {isAdmin && <DisputesSection competitionId={competition.id} />}
+      <ProgressSection competition={competition} isAdmin={isAdmin} />
     </main>
   );
 }
