@@ -162,6 +162,7 @@ model Team {
   awayMatches    Match[]                   @relation("MatchAway")
   matchProposals MatchProposal[]
   matchReports   MatchReport[]
+  matchEvidence  MatchEvidence[]
 
   @@unique([gameId, name])
   @@index([createdById])
@@ -390,6 +391,7 @@ model Match {
   reports           MatchReport[]
   goals             MatchGoal[]
   decisions         MatchDecision[]
+  evidence          MatchEvidence[]
 
   @@index([competitionId])
   @@index([roundId])
@@ -481,6 +483,30 @@ model MatchDecision {
   createdAt     DateTime @default(now())
 
   match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+}
+
+enum EvidenceType {
+  VIDEO
+  SCREENSHOT
+  OTHER
+}
+
+model MatchEvidence {
+  id          String       @id @default(cuid())
+  matchId     String
+  teamId      String
+  type        EvidenceType
+  url         String
+  note        String?
+  createdById String
+  createdAt   DateTime     @default(now())
+  removedAt   DateTime?
+  removedById String?
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([matchId])
 }

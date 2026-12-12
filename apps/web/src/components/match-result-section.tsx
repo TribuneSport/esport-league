@@ -30,6 +30,7 @@ const decisionLabels: Record<string, string> = {
   DISPUTE_DETECTED: "Litige détecté (scores différents)",
   VERIFICATION_REQUESTED: "Vérification nécessaire (statistiques différentes)",
   ADMIN_RESOLVED: "Décision de l’organisateur",
+  EVIDENCE_REMOVED: "Pièce retirée par l’organisateur",
 };
 
 async function roster(teamId: string, includeFormer: boolean) {

@@ -12,7 +12,12 @@ export async function DisputesSection({ competitionId }: { competitionId: string
       competitionId,
       status: { in: ["DISPUTED", "VERIFICATION_NEEDED"] },
     },
-    include: { homeTeam: true, awayTeam: true, round: true },
+    include: {
+      homeTeam: true,
+      awayTeam: true,
+      round: true,
+      _count: { select: { evidence: { where: { removedAt: null } } } },
+    },
     orderBy: { updatedAt: "asc" },
   });
   if (matches.length === 0) return null;
@@ -34,7 +39,12 @@ export async function DisputesSection({ competitionId }: { competitionId: string
                 {m.homeTeam?.name ?? "?"} <span className="text-gray-500">vs</span>{" "}
                 {m.awayTeam?.name ?? "?"}
               </span>
-              <span className="text-xs text-red-300">{labels[m.status] ?? m.status}</span>
+              <span className="text-right text-xs text-red-300">
+                {labels[m.status] ?? m.status}
+                <span className="block text-gray-400">
+                  {m._count.evidence} preuve(s)
+                </span>
+              </span>
             </Link>
           </li>
         ))}

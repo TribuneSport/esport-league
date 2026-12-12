@@ -14,6 +14,7 @@ import {
   setDateByOrganizer,
 } from "./actions";
 import { MatchResultSection } from "@/components/match-result-section";
+import { MatchEvidenceSection } from "@/components/match-evidence-section";
 
 export const dynamic = "force-dynamic";
 
@@ -288,6 +289,7 @@ export default async function MatchPage({
       )}
 
       <MatchResultSection match={match} isAdmin={isAdmin} myTeamIds={myTeamIds} />
+      <MatchEvidenceSection match={match} isAdmin={isAdmin} myTeamIds={myTeamIds} />
 
       {isAdmin && (toSchedule || scheduled) && (
         <div className="mt-8 max-w-xl rounded-lg border border-yellow-500/30 bg-[#111a3a] p-4">
