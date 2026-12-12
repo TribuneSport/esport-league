@@ -132,9 +132,11 @@ model Player {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
-  game            Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  game            Game              @relation(fields: [gameId], references: [id], onDelete: Restrict)
   teamMemberships TeamMember[]
+  reportGoals     MatchReportGoal[]
+  matchGoals      MatchGoal[]
 
   @@unique([userId, gameId])
   @@index([gameId])
@@ -159,6 +161,7 @@ model Team {
   homeMatches    Match[]                   @relation("MatchHome")
   awayMatches    Match[]                   @relation("MatchAway")
   matchProposals MatchProposal[]
+  matchReports   MatchReport[]
 
   @@unique([gameId, name])
   @@index([createdById])
@@ -375,11 +378,18 @@ model Match {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  competition Competition     @relation(fields: [competitionId], references: [id], onDelete: Cascade)
-  round       Round           @relation(fields: [roundId], references: [id], onDelete: Cascade)
-  homeTeam    Team?           @relation("MatchHome", fields: [homeTeamId], references: [id], onDelete: Restrict)
-  awayTeam    Team?           @relation("MatchAway", fields: [awayTeamId], references: [id], onDelete: Restrict)
-  proposals   MatchProposal[]
+  competition       Competition     @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  round             Round           @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  homeTeam          Team?           @relation("MatchHome", fields: [homeTeamId], references: [id], onDelete: Restrict)
+  awayTeam          Team?           @relation("MatchAway", fields: [awayTeamId], references: [id], onDelete: Restrict)
+  proposals         MatchProposal[]
+  homeScore         Int?
+  awayScore         Int?
+  resultValidatedAt DateTime?
+  resultSource      String?
+  reports           MatchReport[]
+  goals             MatchGoal[]
+  decisions         MatchDecision[]
 
   @@index([competitionId])
   @@index([roundId])
@@ -410,4 +420,67 @@ model MatchProposal {
   proposedByTeam Team  @relation(fields: [proposedByTeamId], references: [id], onDelete: Cascade)
 
   @@index([matchId, status])
+}
+
+enum GoalSide {
+  HOME
+  AWAY
+}
+
+model MatchReport {
+  id            String   @id @default(cuid())
+  matchId       String
+  teamId        String
+  homeScore     Int
+  awayScore     Int
+  submittedById String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  match Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team              @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  goals MatchReportGoal[]
+
+  @@unique([matchId, teamId])
+}
+
+model MatchReportGoal {
+  id       String   @id @default(cuid())
+  reportId String
+  side     GoalSide
+  playerId String?
+  minute   Int?
+
+  report MatchReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  player Player?     @relation(fields: [playerId], references: [id], onDelete: SetNull)
+
+  @@index([reportId])
+}
+
+model MatchGoal {
+  id       String   @id @default(cuid())
+  matchId  String
+  side     GoalSide
+  playerId String?
+  minute   Int?
+
+  match  Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  player Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+
+  @@index([matchId])
+  @@index([playerId])
+}
+
+model MatchDecision {
+  id            String   @id @default(cuid())
+  matchId       String
+  action        String
+  justification String?
+  decidedById   String?
+  data          Json?
+  createdAt     DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
 }

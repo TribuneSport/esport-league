@@ -87,9 +87,7 @@ export default async function CalendrierPage({
                       {m.awayTeam?.name ?? "À définir"}
                     </span>
                     <span className="whitespace-nowrap text-xs text-gray-400">
-                      {m.scheduledAt
-                        ? formatParis(m.scheduledAt)
-                        : (matchStatusLabels[m.status] ?? m.status)}
+                      {m.status === "VALIDATED" && m.homeScore !== null && m.awayScore !== null ? m.homeScore + " - " + m.awayScore : m.scheduledAt ? formatParis(m.scheduledAt) : (matchStatusLabels[m.status] ?? m.status)}
                     </span>
                   </Link>
                 </li>

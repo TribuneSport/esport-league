@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drawRandomOrder, generateRoundRobin, shuffle } from "./index.ts";
+import { compareReports, drawRandomOrder, generateRoundRobin, shuffle } from "./index.ts";
 
 const teams = (n: number) => Array.from({ length: n }, (_, i) => `T${i + 1}`);
 const pairKey = (a: string, b: string) => [a, b].sort().join("|");
@@ -79,4 +79,51 @@ test("tirage : ne dépend pas de l'ordre d'entrée des équipes", () => {
   const x = drawRandomOrder(["b", "a", "c", "d"], "graine");
   const y = drawRandomOrder(["d", "c", "b", "a"], "graine");
   assert.deepEqual(x, y);
+});
+
+const strictRules = { requireScorers: true, requireScorerMinutes: false };
+const goal = (side: "HOME" | "AWAY", playerId: string, minute: number | null = null) => ({
+  side,
+  playerId,
+  minute,
+});
+
+test("comparaison : déclarations concordantes quel que soit l'ordre des buteurs", () => {
+  const a = { homeScore: 2, awayScore: 1, goals: [goal("HOME", "p1"), goal("HOME", "p2"), goal("AWAY", "p9")] };
+  const b = { homeScore: 2, awayScore: 1, goals: [goal("AWAY", "p9"), goal("HOME", "p2"), goal("HOME", "p1")] };
+  assert.equal(compareReports(a, b, strictRules), "MATCH");
+});
+
+test("comparaison : scores différents = litige", () => {
+  const a = { homeScore: 2, awayScore: 1, goals: [] };
+  const b = { homeScore: 1, awayScore: 1, goals: [] };
+  assert.equal(compareReports(a, b, strictRules), "SCORE_MISMATCH");
+  assert.equal(compareReports(a, b, { requireScorers: false, requireScorerMinutes: false }), "SCORE_MISMATCH");
+});
+
+test("comparaison : même score, buteurs différents = vérification", () => {
+  const a = { homeScore: 1, awayScore: 0, goals: [goal("HOME", "p1")] };
+  const b = { homeScore: 1, awayScore: 0, goals: [goal("HOME", "p2")] };
+  assert.equal(compareReports(a, b, strictRules), "DETAILS_MISMATCH");
+});
+
+test("comparaison : un même buteur déclaré avec un nombre de buts différent", () => {
+  const a = { homeScore: 2, awayScore: 0, goals: [goal("HOME", "p1"), goal("HOME", "p1")] };
+  const b = { homeScore: 2, awayScore: 0, goals: [goal("HOME", "p1"), goal("HOME", "p2")] };
+  assert.equal(compareReports(a, b, strictRules), "DETAILS_MISMATCH");
+});
+
+test("comparaison : buteurs ignorés quand le règlement ne les exige pas", () => {
+  const a = { homeScore: 1, awayScore: 0, goals: [goal("HOME", "p1")] };
+  const b = { homeScore: 1, awayScore: 0, goals: [goal("HOME", "p2")] };
+  assert.equal(compareReports(a, b, { requireScorers: false, requireScorerMinutes: false }), "MATCH");
+});
+
+test("comparaison : minutes exigées, avec et sans tolérance", () => {
+  const a = { homeScore: 1, awayScore: 0, goals: [goal("HOME", "p1", 30)] };
+  const b = { homeScore: 1, awayScore: 0, goals: [goal("HOME", "p1", 31)] };
+  const exact = { requireScorers: true, requireScorerMinutes: true };
+  const tolerant = { requireScorers: true, requireScorerMinutes: true, minuteTolerance: 1 };
+  assert.equal(compareReports(a, b, exact), "DETAILS_MISMATCH");
+  assert.equal(compareReports(a, b, tolerant), "MATCH");
 });

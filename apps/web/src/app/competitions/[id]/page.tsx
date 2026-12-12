@@ -6,6 +6,7 @@ import { formatLabels, statusLabels, visibilityLabels } from "@/lib/labels";
 import { setCompetitionStatus } from "./actions";
 import { RegistrationsSection } from "@/components/registrations-section";
 import { DrawSection } from "@/components/draw-section";
+import { DisputesSection } from "@/components/disputes-section";
 
 export const dynamic = "force-dynamic";
 
@@ -186,6 +187,7 @@ export default async function CompetitionPage({
 
       <RegistrationsSection competition={competition} isAdmin={isAdmin} />
       <DrawSection competition={competition} isAdmin={isAdmin} />
+      {isAdmin && <DisputesSection competitionId={competition.id} />}
     </main>
   );
 }

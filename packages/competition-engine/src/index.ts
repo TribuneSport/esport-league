@@ -76,3 +76,69 @@ export function generateRoundRobin(
   );
   return [...firstLeg, ...secondLeg];
 }
+
+export type ReportGoal = {
+  side: "HOME" | "AWAY";
+  playerId: string | null;
+  minute: number | null;
+};
+
+export type ReportData = {
+  homeScore: number;
+  awayScore: number;
+  goals: ReportGoal[];
+};
+
+export type ValidationRules = {
+  requireScorers: boolean;
+  requireScorerMinutes: boolean;
+  minuteTolerance?: number;
+};
+
+export type ComparisonOutcome = "MATCH" | "SCORE_MISMATCH" | "DETAILS_MISMATCH";
+
+// Compare les déclarations des deux équipes.
+// MATCH : concordantes. SCORE_MISMATCH : scores différents (litige).
+// DETAILS_MISMATCH : même score mais buteurs ou minutes différents (vérification).
+export function compareReports(
+  a: ReportData,
+  b: ReportData,
+  rules: ValidationRules,
+): ComparisonOutcome {
+  if (a.homeScore !== b.homeScore || a.awayScore !== b.awayScore) {
+    return "SCORE_MISMATCH";
+  }
+  if (!rules.requireScorers) return "MATCH";
+
+  const group = (report: ReportData) => {
+    const map = new Map<string, (number | null)[]>();
+    for (const goal of report.goals) {
+      const key = `${goal.side}|${goal.playerId ?? ""}`;
+      const list = map.get(key) ?? [];
+      list.push(goal.minute);
+      map.set(key, list);
+    }
+    return map;
+  };
+
+  const ga = group(a);
+  const gb = group(b);
+  if (ga.size !== gb.size) return "DETAILS_MISMATCH";
+
+  const tolerance = rules.minuteTolerance ?? 0;
+  for (const [key, minutesA] of ga) {
+    const minutesB = gb.get(key);
+    if (!minutesB || minutesB.length !== minutesA.length) return "DETAILS_MISMATCH";
+    if (!rules.requireScorerMinutes) continue;
+
+    const sa = [...minutesA].sort((x, y) => (x ?? 0) - (y ?? 0));
+    const sb = [...minutesB].sort((x, y) => (x ?? 0) - (y ?? 0));
+    for (let i = 0; i < sa.length; i++) {
+      const x = sa[i];
+      const y = sb[i];
+      if (x === null || y === null) return "DETAILS_MISMATCH";
+      if (Math.abs(x - y) > tolerance) return "DETAILS_MISMATCH";
+    }
+  }
+  return "MATCH";
+}
