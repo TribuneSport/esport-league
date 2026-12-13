@@ -4,6 +4,7 @@ import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { formatLabels, statusLabels, visibilityLabels } from "@/lib/labels";
 import { setCompetitionStatus } from "./actions";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { RegistrationsSection } from "@/components/registrations-section";
 import { DrawSection } from "@/components/draw-section";
 import { DisputesSection } from "@/components/disputes-section";
@@ -64,6 +65,7 @@ export default async function CompetitionPage({
       <Link href="/competitions" className="text-sm text-blue-300 underline">
         ← Compétitions
       </Link>
+      <AutoRefresh seconds={15} />
       <h1 className="mt-4 text-3xl font-bold text-blue-400">{competition.name}</h1>
       <p className="mt-1 text-blue-200">
         <Link href={`/jeux/${competition.game.slug}`} className="hover:underline">

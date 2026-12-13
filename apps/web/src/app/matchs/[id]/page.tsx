@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { formatParis } from "@/lib/datetime";
+import { AutoRefresh } from "@/components/auto-refresh";
 import {
   cancelProposals,
   chooseSlot,
@@ -135,6 +136,7 @@ export default async function MatchPage({
         ← Calendrier · {match.competition.name}
       </Link>
 
+      <AutoRefresh seconds={15} />
       <p className="mt-4 text-sm text-gray-400">{match.round.name}</p>
       <h1 className="mt-1 text-3xl font-bold text-blue-400">
         {match.homeTeam?.name ?? "À définir"}{" "}

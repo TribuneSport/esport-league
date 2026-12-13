@@ -24,3 +24,84 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ===== Animations Esport League ===== */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.5);
+  }
+}
+
+.page-enter {
+  animation: page-enter 0.35s ease-out;
+}
+
+.live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+main ul > li,
+main tbody > tr {
+  animation: fade-up 0.4s ease-out backwards;
+}
+
+main ul > li:nth-child(2),
+main tbody > tr:nth-child(2) { animation-delay: 0.05s; }
+main ul > li:nth-child(3),
+main tbody > tr:nth-child(3) { animation-delay: 0.1s; }
+main ul > li:nth-child(4),
+main tbody > tr:nth-child(4) { animation-delay: 0.15s; }
+main ul > li:nth-child(5),
+main tbody > tr:nth-child(5) { animation-delay: 0.2s; }
+main ul > li:nth-child(6),
+main tbody > tr:nth-child(6) { animation-delay: 0.25s; }
+main ul > li:nth-child(7),
+main tbody > tr:nth-child(7) { animation-delay: 0.3s; }
+main ul > li:nth-child(n + 8),
+main tbody > tr:nth-child(n + 8) { animation-delay: 0.35s; }
+
+a,
+button {
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .live-dot,
+  main ul > li,
+  main tbody > tr {
+    animation: none;
+  }
+  a,
+  button {
+    transition: none;
+  }
+}

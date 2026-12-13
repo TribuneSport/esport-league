@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { formatLabels, statusLabels } from "@/lib/labels";
+import { AutoRefresh } from "@/components/auto-refresh";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function CompetitionsPage() {
       <Link href="/" className="text-sm text-blue-300 underline">
         ← Accueil
       </Link>
+      <AutoRefresh seconds={15} />
       <h1 className="mt-4 text-3xl font-bold text-blue-400">Compétitions</h1>
 
       <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

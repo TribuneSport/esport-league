@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { loadStandings } from "@/lib/standings";
+import { AutoRefresh } from "@/components/auto-refresh";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,7 @@ export default async function ClassementPage({
         ← {competition.name}
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-blue-400">Classement</h1>
+      <AutoRefresh seconds={15} />
 
       {!isLeague && (
         <p className="mt-6 text-gray-400">

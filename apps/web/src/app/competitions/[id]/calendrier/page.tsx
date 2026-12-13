@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { formatParis } from "@/lib/datetime";
+import { AutoRefresh } from "@/components/auto-refresh";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,7 @@ export default async function CalendrierPage({
         ← {competition.name}
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-blue-400">Calendrier</h1>
+      <AutoRefresh seconds={15} />
 
       {rounds.length === 0 && (
         <p className="mt-6 text-gray-400">
