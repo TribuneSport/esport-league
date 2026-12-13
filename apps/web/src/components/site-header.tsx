@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { SiteNav } from "@/components/site-nav";
 import { SignOutButton } from "@/components/sign-out-button";
+import { Avatar } from "@/components/avatar";
 
 export async function SiteHeader() {
   const session = await getSession();
@@ -10,11 +11,14 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-blue-500/20 bg-[#0a1128]/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-wrap items-center gap-5">
-          <Link
-            href="/"
-            className="text-lg font-bold text-blue-400 transition-colors hover:text-blue-300"
-          >
-            Esport League
+          <Link href="/" className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-black text-[#0a1128]">
+              EL
+            </span>
+            <span className="text-lg font-extrabold tracking-wide">
+              <span className="text-gradient">ESPORT</span>{" "}
+              <span className="text-white">LEAGUE</span>
+            </span>
           </Link>
           <SiteNav />
         </div>
@@ -22,19 +26,20 @@ export async function SiteHeader() {
         <div className="flex items-center gap-3 text-sm">
           {session ? (
             <>
-              <span className="text-gray-300">
-                Connecté : <strong>{session.user.name}</strong>
+              <span className="flex items-center gap-2 text-gray-300">
+                <Avatar name={session.user.name} size={28} />
+                <strong className="hidden sm:inline">{session.user.name}</strong>
               </span>
               <SignOutButton />
             </>
           ) : (
             <>
-              <Link href="/connexion" className="text-blue-300 underline">
+              <Link href="/connexion" className="text-blue-300 hover:underline">
                 Connexion
               </Link>
               <Link
                 href="/inscription"
-                className="rounded-md bg-blue-500 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-blue-400"
+                className="rounded-md bg-gradient-to-r from-blue-500 to-cyan-500 px-3 py-1.5 font-semibold text-white transition hover:brightness-110"
               >
                 S’inscrire
               </Link>

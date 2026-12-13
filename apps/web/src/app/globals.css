@@ -105,3 +105,70 @@ button:not(:disabled):active {
     transition: none;
   }
 }
+
+/* ===== Style « arène » ===== */
+.glass {
+  background: linear-gradient(180deg, rgba(20, 30, 66, 0.92), rgba(11, 18, 42, 0.92));
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.glow-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.glow-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent, #3b82f6);
+  box-shadow:
+    0 0 0 1px var(--accent, #3b82f6),
+    0 14px 34px -14px var(--accent, #3b82f6);
+}
+
+.hero-bg {
+  background:
+    radial-gradient(52rem 26rem at 8% -10%, rgba(59, 130, 246, 0.35), transparent 60%),
+    radial-gradient(36rem 22rem at 100% 0%, rgba(34, 211, 238, 0.2), transparent 60%),
+    radial-gradient(30rem 20rem at 60% 120%, rgba(168, 85, 247, 0.18), transparent 60%),
+    #0b1330;
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #60a5fa, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  .glow-card {
+    transition: none;
+  }
+  .glow-card:hover {
+    transform: none;
+  }
+}

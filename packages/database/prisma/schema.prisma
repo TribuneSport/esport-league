@@ -91,6 +91,8 @@ model Game {
   players      Player[]
   teams        Team[]
   competitions Competition[]
+  accentColor  String?
+  platforms    String[]      @default([])
 }
 
 model GameMode {
