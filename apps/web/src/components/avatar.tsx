@@ -24,10 +24,18 @@ export function initialsOf(name: string): string {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+export function Avatar({
+  name,
+  size = 40,
+  color,
+}: {
+  name: string;
+  size?: number;
+  color?: string | null;
+}) {
   const h = hash(name);
-  const c1 = PALETTE[h % PALETTE.length];
-  const c2 = PALETTE[(h >> 3) % PALETTE.length];
+  const c1 = color ?? PALETTE[h % PALETTE.length];
+  const c2 = color ? `${color}99` : PALETTE[(h >> 3) % PALETTE.length];
   return (
     <span
       aria-hidden

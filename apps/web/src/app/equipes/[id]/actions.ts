@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@esport/database";
 import { requireUser } from "@/lib/session";
+import { isReadableOnDark, normalizeHexColor } from "@/lib/color";
 import { getRosterConstraints } from "@/lib/roster";
 
 function fail(teamId: string, message: string): never {
@@ -159,6 +160,35 @@ export async function makeCaptain(formData: FormData) {
       data: { role: "CAPTAIN" },
     }),
   ]);
+
+  redirect(`/equipes/${teamId}`);
+}
+
+export async function updateTeamTheme(formData: FormData) {
+  const teamId = String(formData.get("teamId") ?? "");
+  await requireCaptain(teamId);
+
+  if (formData.get("reset")) {
+    await prisma.team.update({
+      where: { id: teamId },
+      data: { themeColor: null },
+    });
+    redirect(`/equipes/${teamId}`);
+  }
+
+  const color = normalizeHexColor(String(formData.get("themeColor") ?? ""));
+  if (!color) fail(teamId, "Couleur invalide.");
+  if (!isReadableOnDark(color)) {
+    fail(
+      teamId,
+      "Cette couleur est trop sombre pour le thème du site : choisis une teinte plus claire.",
+    );
+  }
+
+  await prisma.team.update({
+    where: { id: teamId },
+    data: { themeColor: color },
+  });
 
   redirect(`/equipes/${teamId}`);
 }

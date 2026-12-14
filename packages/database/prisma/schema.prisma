@@ -165,6 +165,7 @@ model Team {
   matchProposals MatchProposal[]
   matchReports   MatchReport[]
   matchEvidence  MatchEvidence[]
+  themeColor     String?
 
   @@unique([gameId, name])
   @@index([createdById])

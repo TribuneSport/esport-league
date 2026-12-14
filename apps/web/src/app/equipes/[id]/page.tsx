@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
+import { Avatar } from "@/components/avatar";
+import { TeamThemeForm } from "@/components/team-theme-form";
 import { addPlayer, makeCaptain, removeMember } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +70,7 @@ export default async function EquipePage({
       <Link href="/equipes" className="text-sm text-blue-300 underline">
         ← Équipes
       </Link>
-      <h1 className="mt-4 text-3xl font-bold text-blue-400">{team.name}</h1>
+      <div className="mt-4 flex items-center gap-4"><Avatar name={team.name} size={56} color={team.themeColor} /><h1 className="text-3xl font-bold" style={{ color: team.themeColor ?? "#60a5fa" }}>{team.name}</h1></div>
       <p className="mt-1 text-blue-200">
         <Link href={`/jeux/${team.game.slug}`} className="hover:underline">
           {team.game.name}
@@ -79,6 +81,8 @@ export default async function EquipePage({
       {team.description && (
         <p className="mt-3 max-w-xl text-gray-300">{team.description}</p>
       )}
+
+      {isCaptain && <TeamThemeForm teamId={team.id} current={team.themeColor} />}
 
       {erreur && (
         <p className="mt-6 max-w-xl rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">

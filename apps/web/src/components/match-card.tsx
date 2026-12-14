@@ -23,6 +23,8 @@ type Props = {
   scheduledAt: Date | null;
   subtitle?: string;
   accent?: string | null;
+  homeColor?: string | null;
+  awayColor?: string | null;
 };
 
 export function MatchCard({
@@ -35,6 +37,8 @@ export function MatchCard({
   scheduledAt,
   subtitle,
   accent,
+  homeColor,
+  awayColor,
 }: Props) {
   const finished = status === "VALIDATED" && homeScore !== null && awayScore !== null;
   const h = homeScore ?? 0;
@@ -56,7 +60,7 @@ export function MatchCard({
 
       <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <Avatar name={homeName} size={48} />
+          <Avatar name={homeName} size={48} color={homeColor} />
           <span
             className={`w-full truncate text-sm font-semibold ${
               finished && h > a ? "text-white" : "text-gray-200"
@@ -82,7 +86,7 @@ export function MatchCard({
         </div>
 
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <Avatar name={awayName} size={48} />
+          <Avatar name={awayName} size={48} color={awayColor} />
           <span
             className={`w-full truncate text-sm font-semibold ${
               finished && a > h ? "text-white" : "text-gray-200"

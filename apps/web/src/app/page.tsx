@@ -217,7 +217,9 @@ export default async function Home() {
                   <MatchCard
                     href={`/matchs/${m.id}`}
                     homeName={m.homeTeam?.name ?? "À définir"}
+                    homeColor={m.homeTeam?.themeColor}
                     awayName={m.awayTeam?.name ?? "À définir"}
+                    awayColor={m.awayTeam?.themeColor}
                     homeScore={m.homeScore}
                     awayScore={m.awayScore}
                     status={m.status}
@@ -241,7 +243,9 @@ export default async function Home() {
                   <MatchCard
                     href={`/matchs/${m.id}`}
                     homeName={m.homeTeam?.name ?? "À définir"}
+                    homeColor={m.homeTeam?.themeColor}
                     awayName={m.awayTeam?.name ?? "À définir"}
+                    awayColor={m.awayTeam?.themeColor}
                     homeScore={m.homeScore}
                     awayScore={m.awayScore}
                     status={m.status}
