@@ -170,6 +170,7 @@ model Team {
   @@unique([gameId, name])
   @@index([createdById])
   @@index([gameModeId])
+  @@index([createdAt])
 }
 
 model TeamMember {
@@ -291,6 +292,7 @@ model Competition {
 
   @@index([organizationId])
   @@index([gameId, status])
+  @@index([visibility, status, createdAt])
 }
 
 enum RegistrationStatus {
@@ -400,6 +402,7 @@ model Match {
   @@index([roundId])
   @@index([homeTeamId])
   @@index([awayTeamId])
+  @@index([status, scheduledAt])
 }
 
 enum ProposalStatus {

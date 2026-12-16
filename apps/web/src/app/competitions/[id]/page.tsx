@@ -74,7 +74,7 @@ export default async function CompetitionPage({
         · {competition.gameMode.name}
       </p>
       <p className="text-sm text-gray-400">
-        Organisée par {competition.organization.name}
+        Organisée par <Link href={`/organisateurs/${competition.organization.slug}`} className="text-blue-300 hover:underline">{competition.organization.name}</Link>
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
