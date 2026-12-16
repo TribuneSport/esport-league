@@ -8,6 +8,7 @@ import { FeaturedMatch } from "@/components/featured-match";
 import { GameCover } from "@/components/game-cover";
 import { MatchCard } from "@/components/match-card";
 import { ResultsTicker } from "@/components/results-ticker";
+import { VisitorLanding } from "@/components/visitor-landing";
 import { TournamentCard } from "@/components/tournament-card";
 
 export const dynamic = "force-dynamic";
@@ -217,6 +218,8 @@ export default async function Home() {
       )}
 
       <ResultsTicker items={tickerItems} />
+
+      {!session && <VisitorLanding gameCount={gameCount} />}
 
       <div className="mx-auto max-w-6xl p-6">
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
