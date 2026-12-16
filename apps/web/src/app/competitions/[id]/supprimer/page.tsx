@@ -30,7 +30,7 @@ export default async function SupprimerCompetitionPage({
   }
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href={`/competitions/${id}`} className="text-sm text-blue-300 underline">
         ← {competition.name}
       </Link>

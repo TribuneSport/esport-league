@@ -32,7 +32,7 @@ const smallBtn =
 const dangerBtn =
   "rounded-md border border-red-500/40 px-2 py-1 text-xs text-red-300 hover:bg-red-500/10";
 const inputClass =
-  "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+  "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 
 export async function RegistrationsSection({
   competition,
@@ -113,7 +113,7 @@ export async function RegistrationsSection({
         {accepted.map((r) => (
           <li
             key={r.id}
-            className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-3"
+            className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3"
           >
             <Link href={`/equipes/${r.teamId}`} className="font-semibold hover:underline">
               {r.team.name}
@@ -137,7 +137,7 @@ export async function RegistrationsSection({
             {[...pending, ...waitlist].map((r, index) => (
               <li
                 key={r.id}
-                className="rounded-lg border border-yellow-500/30 bg-[#111a3a] p-3"
+                className="rounded-lg border border-yellow-500/30 bg-[color:var(--el-surface)] p-3"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -200,7 +200,7 @@ export async function RegistrationsSection({
               {myRegistrations.map(({ team, registration }) => (
                 <li
                   key={team.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-3"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3"
                 >
                   <div>
                     <p className="font-semibold">{team.name}</p>
@@ -233,7 +233,7 @@ export async function RegistrationsSection({
           {registrationsOpen && eligibleTeams.length > 0 && (
             <form
               action={requestRegistration}
-              className="mt-3 max-w-xl space-y-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+              className="mt-3 max-w-xl space-y-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
             >
               <input type="hidden" name="competitionId" value={competition.id} />
               <div>

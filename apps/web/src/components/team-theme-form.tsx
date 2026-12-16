@@ -10,14 +10,14 @@ export function TeamThemeForm({
   return (
     <form
       action={updateTeamTheme}
-      className="mt-6 flex max-w-xl flex-wrap items-center gap-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+      className="mt-6 flex max-w-xl flex-wrap items-center gap-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
     >
       <input type="hidden" name="teamId" value={teamId} />
       <label className="text-sm text-gray-300">Couleur de l’équipe</label>
       <input
         type="color"
         name="themeColor"
-        defaultValue={current ?? "#3b82f6"}
+        defaultValue={current ?? "#8b5cf6"}
         className="h-9 w-14 cursor-pointer rounded border border-blue-500/30 bg-transparent"
         aria-label="Couleur de l’équipe"
       />

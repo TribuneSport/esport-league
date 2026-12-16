@@ -17,7 +17,7 @@ function TeamCard({ team }: { team: TeamItem }) {
     <li>
       <Link
         href={`/equipes/${team.id}`}
-        className="block rounded-lg border border-blue-500/30 bg-[#111a3a] p-4 hover:border-blue-400"
+        className="block rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4 hover:border-blue-400"
       >
         <p className="font-semibold">{team.name}</p>
         <p className="text-sm text-blue-200">{team.game.name}</p>
@@ -51,7 +51,7 @@ export default async function EquipesPage() {
     : [];
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href="/" className="text-sm text-blue-300 underline">
         ← Accueil
       </Link>

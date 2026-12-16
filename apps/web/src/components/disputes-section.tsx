@@ -32,7 +32,7 @@ export async function DisputesSection({ competitionId }: { competitionId: string
           <li key={m.id}>
             <Link
               href={`/matchs/${m.id}#resultat`}
-              className="flex items-center justify-between gap-3 rounded-lg border border-red-500/30 bg-[#111a3a] p-3 hover:border-red-400"
+              className="flex items-center justify-between gap-3 rounded-lg border border-red-500/30 bg-[color:var(--el-surface)] p-3 hover:border-red-400"
             >
               <span>
                 <span className="text-xs text-gray-400">{m.round.name} · </span>

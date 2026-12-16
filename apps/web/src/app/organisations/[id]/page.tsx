@@ -36,7 +36,7 @@ export default async function OrganisationPage({
   const canCreate = myRole === "OWNER" || myRole === "COMPETITION_ADMIN";
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href="/organisations" className="text-sm text-blue-300 underline">
         ← Mes organisations
       </Link>
@@ -72,7 +72,7 @@ export default async function OrganisationPage({
           <li key={c.id}>
             <Link
               href={`/competitions/${c.id}`}
-              className="block rounded-lg border border-blue-500/30 bg-[#111a3a] p-4 hover:border-blue-400"
+              className="block rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4 hover:border-blue-400"
             >
               <p className="font-semibold">{c.name}</p>
               <p className="text-sm text-blue-200">
@@ -93,7 +93,7 @@ export default async function OrganisationPage({
         {organization.members.map((m) => (
           <li
             key={m.id}
-            className="flex items-center justify-between rounded-lg border border-blue-500/30 bg-[#111a3a] p-3"
+            className="flex items-center justify-between rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3"
           >
             <span className="font-semibold">{m.user.displayName}</span>
             <span className="text-sm text-blue-200">

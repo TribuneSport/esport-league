@@ -13,7 +13,7 @@ export function ResultsTicker({ items }: { items: TickerItem[] }) {
   const doubled = [...items, ...items];
 
   return (
-    <div className="marquee overflow-hidden border-y border-blue-500/20 bg-[#0d1736] py-2 text-sm">
+    <div className="marquee overflow-hidden border-y border-blue-500/20 bg-[color:var(--el-surface-2)] py-2 text-sm">
       <div className="marquee-track gap-10 px-5">
         {doubled.map((item, index) => (
           <Link

@@ -61,7 +61,7 @@ export default async function CompetitionPage({
   const action = nextAction[competition.status];
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href="/competitions" className="text-sm text-blue-300 underline">
         ← Compétitions
       </Link>
@@ -152,34 +152,34 @@ export default async function CompetitionPage({
       )}
 
       <dl className="mt-6 grid max-w-xl grid-cols-2 gap-3 text-sm">
-        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+        <div className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3">
           <dt className="text-gray-400">Effectif max par équipe</dt>
           <dd className="font-semibold">
             {competition.maxPlayersPerTeam ?? competition.gameMode.maxTeamSize}
             {competition.maxPlayersPerTeam === null ? " (mode de jeu)" : ""}
           </dd>
         </div>
-        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+        <div className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3">
           <dt className="text-gray-400">Remplaçants max (inclus)</dt>
           <dd className="font-semibold">
             {competition.maxSubstitutesPerTeam ?? "Non limité"}
           </dd>
         </div>
-        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+        <div className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3">
           <dt className="text-gray-400">Équipes maximum</dt>
           <dd className="font-semibold">{competition.maxTeams}</dd>
         </div>
-        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+        <div className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3">
           <dt className="text-gray-400">Barème (V · N · D)</dt>
           <dd className="font-semibold">
             {competition.pointsWin} · {competition.pointsDraw} · {competition.pointsLoss}
           </dd>
         </div>
-        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+        <div className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3">
           <dt className="text-gray-400">Début</dt>
           <dd className="font-semibold">{fmtDate(competition.startsAt)}</dd>
         </div>
-        <div className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-3">
+        <div className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3">
           <dt className="text-gray-400">Fin</dt>
           <dd className="font-semibold">{fmtDate(competition.endsAt)}</dd>
         </div>

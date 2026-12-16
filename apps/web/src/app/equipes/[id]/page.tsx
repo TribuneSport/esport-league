@@ -61,12 +61,12 @@ export default async function EquipePage({
       : `${team.gameMode.minTeamSize} à ${max} joueurs`;
 
   const inputClass =
-    "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+    "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
   const smallBtn =
     "rounded-md border border-blue-500/40 px-2 py-1 text-xs text-blue-200 hover:bg-blue-500/10";
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href="/equipes" className="text-sm text-blue-300 underline">
         ← Équipes
       </Link>
@@ -97,7 +97,7 @@ export default async function EquipePage({
         {active.map((m) => (
           <li
             key={m.id}
-            className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-3"
+            className="flex items-center justify-between gap-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-3"
           >
             <div>
               <p className="font-semibold">{m.player.nickname}</p>
@@ -137,7 +137,7 @@ export default async function EquipePage({
       </ul>
 
       {isCaptain && (
-        <div className="mt-8 max-w-xl rounded-lg border border-blue-500/30 bg-[#111a3a] p-6">
+        <div className="mt-8 max-w-xl rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-6">
           <h2 className="text-xl font-semibold">Ajouter un joueur</h2>
           {active.length >= max ? (
             <p className="mt-3 text-sm text-gray-400">
@@ -191,7 +191,7 @@ export default async function EquipePage({
             {former.map((m) => (
               <li
                 key={m.id}
-                className="flex items-center justify-between rounded-lg border border-blue-500/20 bg-[#0e1531] p-3 text-gray-400"
+                className="flex items-center justify-between rounded-lg border border-blue-500/20 bg-[color:var(--el-surface-2)] p-3 text-gray-400"
               >
                 <span>{m.player.nickname}</span>
                 <span className="text-sm">

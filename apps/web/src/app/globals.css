@@ -172,3 +172,152 @@ button:not(:disabled):active {
     transform: none;
   }
 }
+
+/* ===== arena-v2 : habillage violet et néon ===== */
+:root {
+  --el-bg: #07050f;
+  --el-surface: #120d26;
+  --el-surface-2: #0d0a1d;
+  --el-neon: #39ff14;
+}
+
+@theme {
+  --color-blue-100: #ede9fe;
+  --color-blue-200: #ddd6fe;
+  --color-blue-300: #c4b5fd;
+  --color-blue-400: #a78bfa;
+  --color-blue-500: #8b5cf6;
+  --color-blue-600: #7c3aed;
+  --color-blue-700: #6d28d9;
+}
+
+body {
+  color: #fff;
+  background:
+    radial-gradient(60rem 30rem at 12% -5%, rgba(139, 92, 246, 0.3), transparent 60%),
+    radial-gradient(46rem 28rem at 100% 8%, rgba(34, 211, 238, 0.13), transparent 60%),
+    linear-gradient(rgba(139, 92, 246, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(139, 92, 246, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--el-bg);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(28, 19, 60, 0.92), rgba(13, 10, 29, 0.92));
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+}
+
+.glow-card:hover {
+  border-color: var(--accent, #8b5cf6);
+  box-shadow:
+    0 0 0 1px var(--accent, #8b5cf6),
+    0 14px 34px -14px var(--accent, #8b5cf6);
+}
+
+.hero-bg {
+  background:
+    radial-gradient(52rem 26rem at 8% -10%, rgba(139, 92, 246, 0.45), transparent 60%),
+    radial-gradient(40rem 24rem at 100% 0%, rgba(34, 211, 238, 0.22), transparent 60%),
+    radial-gradient(30rem 20rem at 55% 130%, rgba(236, 72, 153, 0.22), transparent 60%),
+    var(--el-bg);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #c4b5fd, #22d3ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-neon {
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  box-shadow: 0 0 26px -6px #8b5cf6;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.btn-neon:hover {
+  box-shadow: 0 0 36px -2px #a855f7;
+  filter: brightness(1.1);
+}
+
+.neon-box {
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #5b21b6, #7c3aed);
+  box-shadow: 0 0 30px -10px #8b5cf6;
+}
+
+.neon-box.neon-green {
+  color: #04120a;
+  background: var(--el-neon);
+  box-shadow: 0 0 34px -8px var(--el-neon);
+}
+
+.podium {
+  position: relative;
+  display: inline-block;
+}
+
+.podium::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: 170%;
+  height: 34px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, var(--glow, #8b5cf6) 0%, transparent 70%);
+  filter: blur(3px);
+}
+
+.vs-glow {
+  text-shadow:
+    0 0 18px rgba(167, 139, 250, 0.9),
+    0 0 44px rgba(139, 92, 246, 0.6);
+}
+
+.snap-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+}
+
+.snap-row > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.float-slow {
+  animation: float-slow 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-slow {
+    animation: none;
+  }
+}

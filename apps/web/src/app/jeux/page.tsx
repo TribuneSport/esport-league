@@ -75,7 +75,7 @@ export default async function JeuxPage({
           name="q"
           defaultValue={q}
           placeholder="Rechercher un jeu…"
-          className="w-full max-w-sm rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400"
+          className="w-full max-w-sm rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400"
         />
         {categorie && <input type="hidden" name="categorie" value={categorie} />}
         {plateforme && <input type="hidden" name="plateforme" value={plateforme} />}
@@ -124,11 +124,11 @@ export default async function JeuxPage({
             <Link
               href={`/jeux/${game.slug}`}
               className="glow-card glass block h-full rounded-xl p-4"
-              style={{ "--accent": game.accentColor ?? "#3b82f6" } as React.CSSProperties}
+              style={{ "--accent": game.accentColor ?? "#8b5cf6" } as React.CSSProperties}
             >
               <span
                 className="mb-3 block h-1 w-10 rounded-full"
-                style={{ backgroundColor: game.accentColor ?? "#3b82f6" }}
+                style={{ backgroundColor: game.accentColor ?? "#8b5cf6" }}
               />
               <p className="text-lg font-bold">{game.name}</p>
               <p className="text-sm text-gray-400">{game.category}</p>

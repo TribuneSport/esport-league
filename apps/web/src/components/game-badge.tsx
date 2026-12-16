@@ -1,11 +1,11 @@
 export function GameBadge({
   name,
-  accent = "#3b82f6",
+  accent = "#8b5cf6",
 }: {
   name: string;
   accent?: string | null;
 }) {
-  const color = accent ?? "#3b82f6";
+  const color = accent ?? "#8b5cf6";
   return (
     <span
       className="inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold"

@@ -37,7 +37,7 @@ const smallBtn =
 const dangerBtn =
   "rounded-md border border-red-500/40 px-3 py-1 text-sm text-red-300 hover:bg-red-500/10";
 const inputClass =
-  "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+  "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 
 export default async function MatchPage({
   params,
@@ -128,7 +128,7 @@ export default async function MatchPage({
   const iAmProposer = proposerTeamId !== null && myTeamIds.includes(proposerTeamId);
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link
         href={`/competitions/${match.competition.id}/calendrier`}
         className="text-sm text-blue-300 underline"
@@ -186,7 +186,7 @@ export default async function MatchPage({
       )}
 
       {toSchedule && active.length > 0 && proposerTeamId && (
-        <div className="mt-3 max-w-xl rounded-lg border border-blue-500/30 bg-[#111a3a] p-4">
+        <div className="mt-3 max-w-xl rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4">
           <p className="text-sm text-gray-300">
             {chosen ? (
               <>
@@ -267,7 +267,7 @@ export default async function MatchPage({
       {canPropose && (
         <form
           action={proposeSlots}
-          className="mt-4 max-w-xl space-y-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+          className="mt-4 max-w-xl space-y-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
         >
           <input type="hidden" name="matchId" value={match.id} />
           <p className="text-sm text-gray-300">
@@ -294,7 +294,7 @@ export default async function MatchPage({
       <MatchEvidenceSection match={match} isAdmin={isAdmin} myTeamIds={myTeamIds} />
 
       {isAdmin && (toSchedule || scheduled) && (
-        <div className="mt-8 max-w-xl rounded-lg border border-yellow-500/30 bg-[#111a3a] p-4">
+        <div className="mt-8 max-w-xl rounded-lg border border-yellow-500/30 bg-[color:var(--el-surface)] p-4">
           <h3 className="font-semibold text-yellow-200">Organisateur</h3>
           <form action={setDateByOrganizer} className="mt-3 flex flex-wrap items-center gap-3">
             <input type="hidden" name="matchId" value={match.id} />

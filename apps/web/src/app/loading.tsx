@@ -7,7 +7,7 @@ export default function Loading() {
         {Array.from({ length: 6 }, (_, i) => (
           <div
             key={i}
-            className="h-24 animate-pulse rounded-lg border border-blue-500/20 bg-[#111a3a]"
+            className="h-24 animate-pulse rounded-lg border border-blue-500/20 bg-[color:var(--el-surface)]"
           />
         ))}
       </div>

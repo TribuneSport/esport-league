@@ -66,7 +66,7 @@ export default async function ClassementPage({
   const td = "px-2 py-2 text-right";
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link
         href={`/competitions/${competition.id}`}
         className="text-sm text-blue-300 underline"
@@ -97,7 +97,7 @@ export default async function ClassementPage({
             </p>
           )}
 
-          <div className="mt-6 overflow-x-auto rounded-lg border border-blue-500/30 bg-[#111a3a]">
+          <div className="mt-6 overflow-x-auto rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)]">
             <table className="w-full min-w-[40rem] text-sm">
               <thead className="text-gray-400">
                 <tr className="border-b border-blue-500/20">
@@ -162,7 +162,7 @@ export default async function ClassementPage({
           {data.scorers.length > 0 && (
             <>
               <h2 className="mt-10 text-xl font-semibold">Meilleurs buteurs</h2>
-              <div className="mt-3 max-w-xl overflow-x-auto rounded-lg border border-blue-500/30 bg-[#111a3a]">
+              <div className="mt-3 max-w-xl overflow-x-auto rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)]">
                 <table className="w-full text-sm">
                   <thead className="text-gray-400">
                     <tr className="border-b border-blue-500/20">

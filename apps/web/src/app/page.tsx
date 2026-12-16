@@ -3,9 +3,12 @@ import { prisma, Prisma } from "@esport/database";
 import { getSession } from "@/lib/session";
 import { statusLabels } from "@/lib/labels";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { GameBadge } from "@/components/game-badge";
+import { Avatar } from "@/components/avatar";
+import { FeaturedMatch } from "@/components/featured-match";
+import { GameCover } from "@/components/game-cover";
 import { MatchCard } from "@/components/match-card";
 import { ResultsTicker } from "@/components/results-ticker";
+import { TournamentCard } from "@/components/tournament-card";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +20,7 @@ const publicCompetition: Prisma.CompetitionWhereInput = {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="glass rounded-xl p-4">
-      <p className="text-3xl font-extrabold text-gradient">{value}</p>
+      <p className="font-display text-4xl font-extrabold text-gradient">{value}</p>
       <p className="text-sm text-gray-400">{label}</p>
     </div>
   );
@@ -34,7 +37,9 @@ function SectionTitle({
 }) {
   return (
     <div className="flex items-end justify-between gap-3">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="font-display text-xl font-bold uppercase tracking-wide">
+        {title}
+      </h2>
       {href && (
         <Link href={href} className="text-sm text-blue-300 hover:underline">
           {linkLabel ?? "Voir tout"} →
@@ -65,6 +70,7 @@ export default async function Home() {
     upcoming,
     results,
     topGames,
+    scorerGroups,
   ] = await Promise.all([
     prisma.team.count(),
     prisma.game.count({ where: { isActive: true } }),
@@ -106,10 +112,39 @@ export default async function Home() {
     prisma.game.findMany({
       where: { isActive: true },
       orderBy: [{ competitions: { _count: "desc" } }, { name: "asc" }],
-      include: { _count: { select: { competitions: true } } },
-      take: 8,
+      take: 10,
+    }),
+    prisma.matchGoal.groupBy({
+      by: ["playerId"],
+      where: {
+        playerId: { not: null },
+        match: { competition: publicCompetition },
+      },
+      _count: { playerId: true },
+      orderBy: { _count: { playerId: "desc" } },
+      take: 5,
     }),
   ]);
+
+  const scorerIds = scorerGroups.flatMap((g) => (g.playerId ? [g.playerId] : []));
+  const scorerPlayers = scorerIds.length
+    ? await prisma.player.findMany({
+        where: { id: { in: scorerIds } },
+        select: { id: true, nickname: true },
+      })
+    : [];
+  const nickById = new Map(scorerPlayers.map((p) => [p.id, p.nickname]));
+  const scorers = scorerGroups.flatMap((g) =>
+    g.playerId
+      ? [
+          {
+            id: g.playerId,
+            name: nickById.get(g.playerId) ?? "Joueur",
+            goals: g._count.playerId,
+          },
+        ]
+      : [],
+  );
 
   const tickerItems = results.flatMap((m) =>
     m.homeTeam && m.awayTeam && m.homeScore !== null && m.awayScore !== null
@@ -125,40 +160,63 @@ export default async function Home() {
       : [],
   );
 
+  const nextMatch = upcoming[0];
+  const lastResult = results[0];
+  const featured = nextMatch ?? lastResult;
+
   return (
     <main className="min-h-screen text-white">
       <AutoRefresh seconds={15} />
 
-      <section className="hero-bg border-b border-blue-500/20">
-        <div className="mx-auto max-w-6xl px-6 py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest text-cyan-300">
-            Tournois et championnats e-sport
-          </p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
-            Organise, joue et suis <span className="text-gradient">tous les tournois</span>{" "}
-            de jeux vidéo.
-          </h1>
-          <p className="mt-4 max-w-2xl text-gray-300">
-            Calendriers, scores validés par les deux équipes, preuves vidéo,
-            classements et résultats en direct, pour plus de {gameCount} jeux.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/competitions"
-              className="rounded-md bg-gradient-to-r from-blue-500 to-cyan-500 px-5 py-2.5 font-semibold transition hover:brightness-110"
-            >
-              Voir les compétitions
-            </Link>
-            <Link
-              href={session ? "/organisations" : "/inscription"}
-              className="rounded-md border border-blue-400/40 px-5 py-2.5 font-semibold text-blue-100 transition hover:bg-blue-500/10"
-            >
-              {session ? "Organiser un tournoi" : "Créer un compte gratuit"}
-            </Link>
+      {featured ? (
+        <FeaturedMatch
+          href={`/matchs/${featured.id}`}
+          tag={nextMatch ? "Match à la une" : "Dernier résultat"}
+          competitionName={featured.competition.name}
+          homeName={featured.homeTeam?.name ?? "À définir"}
+          awayName={featured.awayTeam?.name ?? "À définir"}
+          homeColor={featured.homeTeam?.themeColor}
+          awayColor={featured.awayTeam?.themeColor}
+          scheduledAt={featured.scheduledAt}
+          score={
+            !nextMatch && featured.homeScore !== null && featured.awayScore !== null
+              ? { home: featured.homeScore, away: featured.awayScore }
+              : null
+          }
+        />
+      ) : (
+        <section className="hero-bg border-b border-blue-500/20">
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <p className="text-sm font-semibold uppercase tracking-widest text-cyan-300">
+              Tournois et championnats e-sport
+            </p>
+            <h1 className="font-display mt-3 max-w-3xl text-4xl font-extrabold uppercase leading-tight sm:text-5xl">
+              Organise, joue et suis{" "}
+              <span className="text-gradient">tous les tournois</span> de jeux vidéo
+            </h1>
+            <p className="mt-4 max-w-2xl text-gray-300">
+              Calendriers, scores validés par les deux équipes, preuves vidéo,
+              classements et résultats en direct, pour plus de {gameCount} jeux.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/competitions"
+                className="btn-neon rounded-lg px-5 py-2.5 font-bold uppercase tracking-wide"
+              >
+                Voir les compétitions
+              </Link>
+              <Link
+                href={session ? "/organisations" : "/inscription"}
+                className="rounded-lg border border-blue-400/40 px-5 py-2.5 font-semibold text-blue-100 hover:bg-blue-500/10"
+              >
+                {session ? "Organiser un tournoi" : "Créer un compte gratuit"}
+              </Link>
+            </div>
           </div>
-        </div>
-        <ResultsTicker items={tickerItems} />
-      </section>
+        </section>
+      )}
+
+      <ResultsTicker items={tickerItems} />
 
       <div className="mx-auto max-w-6xl p-6">
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -168,42 +226,59 @@ export default async function Home() {
           <Stat label="Matchs joués" value={playedCount} />
         </section>
 
-        <section className="mt-10">
-          <SectionTitle title="Compétitions à suivre" href="/competitions" />
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {competitions.length === 0 && (
-              <li className="text-gray-400">Aucune compétition ouverte pour le moment.</li>
-            )}
-            {competitions.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/competitions/${c.id}`}
-                  className="glow-card glass block rounded-xl p-4"
-                  style={{ "--accent": c.game.accentColor ?? "#3b82f6" } as React.CSSProperties}
-                >
-                  <GameBadge name={c.game.name} accent={c.game.accentColor} />
-                  <p className="mt-3 text-lg font-bold">{c.name}</p>
-                  <p className="text-sm text-gray-400">{c.gameMode.name}</p>
-                  <div className="mt-3 flex items-center justify-between text-xs text-gray-300">
-                    <span>{statusLabels[c.status] ?? c.status}</span>
-                    <span>
-                      {c._count.registrations} / {c.maxTeams} équipes
+        <div className="mt-10 grid gap-8 lg:grid-cols-[2fr_1fr]">
+          <section>
+            <SectionTitle title="Tournois à venir" href="/competitions" />
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {competitions.length === 0 && (
+                <li className="text-gray-400">Aucune compétition ouverte pour le moment.</li>
+              )}
+              {competitions.map((c) => (
+                <li key={c.id}>
+                  <TournamentCard
+                    href={`/competitions/${c.id}`}
+                    name={c.name}
+                    gameName={c.game.name}
+                    accent={c.game.accentColor}
+                    modeName={c.gameMode.name}
+                    registered={c._count.registrations}
+                    max={c.maxTeams}
+                    statusLabel={statusLabels[c.status] ?? c.status}
+                    startsAt={c.startsAt}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <SectionTitle title="Meilleurs buteurs" />
+            <div className="glass mt-3 rounded-xl p-4">
+              <p className="text-xs text-gray-400">
+                Tous les tournois publics confondus
+              </p>
+              <ol className="mt-3 space-y-3">
+                {scorers.length === 0 && (
+                  <li className="text-sm text-gray-400">
+                    Pas encore de buts validés.
+                  </li>
+                )}
+                {scorers.map((s, i) => (
+                  <li key={s.id} className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/20 text-sm font-bold text-blue-200">
+                      {i + 1}
                     </span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-blue-500/15">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.min(100, Math.round((c._count.registrations / c.maxTeams) * 100))}%`,
-                        backgroundColor: c.game.accentColor ?? "#3b82f6",
-                      }}
-                    />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+                    <Avatar name={s.name} size={34} />
+                    <span className="flex-1 truncate font-semibold">{s.name}</span>
+                    <span className="font-display text-xl font-extrabold text-gradient">
+                      {s.goals}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
           <section>
@@ -261,31 +336,28 @@ export default async function Home() {
 
         <section className="mt-10">
           <SectionTitle
-            title="Jeux populaires"
+            title="Notre collection de jeux"
             href="/jeux"
             linkLabel={`Voir les ${gameCount} jeux`}
           />
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="snap-row mt-3">
             {topGames.map((game) => (
-              <li key={game.id}>
-                <Link
-                  href={`/jeux/${game.slug}`}
-                  className="glow-card glass block rounded-xl p-4"
-                  style={{ "--accent": game.accentColor ?? "#3b82f6" } as React.CSSProperties}
-                >
-                  <span
-                    className="mb-3 block h-1 w-10 rounded-full"
-                    style={{ backgroundColor: game.accentColor ?? "#3b82f6" }}
-                  />
-                  <p className="font-bold">{game.name}</p>
-                  <p className="text-sm text-gray-400">{game.category}</p>
-                  <p className="mt-2 text-xs text-gray-500">
-                    {game._count.competitions} compétition(s)
-                  </p>
-                </Link>
-              </li>
+              <Link
+                key={game.id}
+                href={`/jeux/${game.slug}`}
+                className="glow-card glass block w-44 rounded-xl p-2"
+                style={{ "--accent": game.accentColor ?? "#8b5cf6" } as React.CSSProperties}
+              >
+                <GameCover name={game.name} accent={game.accentColor} className="h-28" />
+                <p className="font-display mt-2 truncate px-1 text-sm font-bold">
+                  {game.name}
+                </p>
+                <p className="truncate px-1 pb-1 text-xs text-gray-400">
+                  {game.category}
+                </p>
+              </Link>
             ))}
-          </ul>
+          </div>
         </section>
       </div>
     </main>

@@ -22,7 +22,7 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+  "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 
 function toCount(value: string): number {
   const n = Number(value);

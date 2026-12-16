@@ -53,7 +53,7 @@ export default async function CalendrierPage({
   });
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link
         href={`/competitions/${competition.id}`}
         className="text-sm text-blue-300 underline"
@@ -73,7 +73,7 @@ export default async function CalendrierPage({
         {rounds.map((round) => (
           <div
             key={round.id}
-            className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+            className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
           >
             <h2 className="text-lg font-semibold text-blue-200">{round.name}</h2>
             <ul className="mt-3 space-y-2">

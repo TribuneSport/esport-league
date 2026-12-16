@@ -50,7 +50,7 @@ export function AutoRefresh({ seconds = 15 }: { seconds?: number }) {
     : "";
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border border-blue-500/30 bg-[#0a1128]/90 px-3 py-1 text-xs text-gray-300 backdrop-blur">
+    <div className="pointer-events-none fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border border-blue-500/30 bg-[color:var(--el-bg)]/90 px-3 py-1 text-xs text-gray-300 backdrop-blur">
       <span
         className={`live-dot inline-block h-2 w-2 rounded-full ${
           isPending ? "bg-yellow-400" : "bg-green-400"

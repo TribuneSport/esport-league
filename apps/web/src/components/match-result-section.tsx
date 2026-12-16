@@ -146,7 +146,7 @@ export async function MatchResultSection({
       <h2 className="mt-8 text-xl font-semibold">Résultat</h2>
 
       {match.status === "VALIDATED" && match.homeScore !== null && match.awayScore !== null && (
-        <div className="mt-3 max-w-xl rounded-lg border border-green-500/30 bg-[#111a3a] p-4">
+        <div className="mt-3 max-w-xl rounded-lg border border-green-500/30 bg-[color:var(--el-surface)] p-4">
           <p className="text-2xl font-bold">
             {home.name} {match.homeScore} - {match.awayScore} {away.name}
           </p>
@@ -197,7 +197,7 @@ export async function MatchResultSection({
         return (
           <div
             key={team.id}
-            className="mt-4 max-w-xl rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+            className="mt-4 max-w-xl rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
           >
             <h3 className="font-semibold text-blue-200">
               Déclaration de {team.name}
@@ -230,7 +230,7 @@ export async function MatchResultSection({
       })}
 
       {showBothReports && reports.length > 0 && match.status !== "VALIDATED" && (
-        <div className="mt-4 max-w-xl rounded-lg border border-yellow-500/30 bg-[#111a3a] p-4">
+        <div className="mt-4 max-w-xl rounded-lg border border-yellow-500/30 bg-[color:var(--el-surface)] p-4">
           <h3 className="font-semibold text-yellow-200">Déclarations reçues</h3>
           <ul className="mt-2 space-y-3 text-sm">
             {reports.map((r) => (
@@ -252,7 +252,7 @@ export async function MatchResultSection({
       )}
 
       {canResolve && (
-        <div className="mt-4 max-w-xl rounded-lg border border-yellow-500/30 bg-[#111a3a] p-4">
+        <div className="mt-4 max-w-xl rounded-lg border border-yellow-500/30 bg-[color:var(--el-surface)] p-4">
           <h3 className="font-semibold text-yellow-200">
             {match.status === "VALIDATED"
               ? "Organisateur : corriger le résultat"
@@ -278,7 +278,7 @@ export async function MatchResultSection({
       )}
 
       {isAdmin && decisions.length > 0 && (
-        <div className="mt-4 max-w-xl rounded-lg border border-blue-500/20 bg-[#0e1531] p-4">
+        <div className="mt-4 max-w-xl rounded-lg border border-blue-500/20 bg-[color:var(--el-surface-2)] p-4">
           <h3 className="font-semibold text-gray-300">Historique des décisions</h3>
           <ul className="mt-2 space-y-2 text-sm text-gray-400">
             {decisions.map((d) => (

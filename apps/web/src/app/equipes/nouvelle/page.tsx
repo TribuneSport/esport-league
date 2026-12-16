@@ -20,10 +20,10 @@ export default async function NouvelleEquipePage({
   });
 
   const inputClass =
-    "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+    "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href="/equipes" className="text-sm text-blue-300 underline">
         ← Équipes
       </Link>
@@ -33,7 +33,7 @@ export default async function NouvelleEquipePage({
 
       <form
         action={createTeam}
-        className="mt-6 max-w-md space-y-4 rounded-lg border border-blue-500/30 bg-[#111a3a] p-6"
+        className="mt-6 max-w-md space-y-4 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-6"
       >
         <div>
           <label className="mb-1 block text-sm text-gray-300">

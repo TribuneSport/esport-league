@@ -45,10 +45,10 @@ export function AuthForm({ mode, discordEnabled }: Props) {
   }
 
   const inputClass =
-    "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+    "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 
   return (
-    <div className="w-full max-w-md rounded-lg border border-blue-500/30 bg-[#111a3a] p-6">
+    <div className="w-full max-w-md rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-6">
       <h1 className="text-2xl font-bold text-blue-400">
         {isRegister ? "Créer un compte" : "Connexion"}
       </h1>

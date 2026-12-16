@@ -49,7 +49,7 @@ export function MatchCard({
     <Link
       href={href}
       className="glow-card glass block rounded-xl p-4"
-      style={{ "--accent": accent ?? "#3b82f6" } as React.CSSProperties}
+      style={{ "--accent": accent ?? "#8b5cf6" } as React.CSSProperties}
     >
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="truncate text-gray-400">{subtitle ?? ""}</span>

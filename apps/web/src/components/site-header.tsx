@@ -8,11 +8,11 @@ export async function SiteHeader() {
   const session = await getSession();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-blue-500/20 bg-[#0a1128]/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-blue-500/20 bg-[color:var(--el-bg)]/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex flex-wrap items-center gap-5">
           <Link href="/" className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-black text-[#0a1128]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-black text-[color:var(--el-bg)]">
               EL
             </span>
             <span className="text-lg font-extrabold tracking-wide">

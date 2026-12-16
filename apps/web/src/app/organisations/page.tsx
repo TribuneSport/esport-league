@@ -25,10 +25,10 @@ export default async function OrganisationsPage({
   });
 
   const inputClass =
-    "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+    "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 
   return (
-    <main className="min-h-screen bg-[#0a1128] p-8 text-white">
+    <main className="min-h-screen p-8 text-white">
       <Link href="/" className="text-sm text-blue-300 underline">
         ← Accueil
       </Link>
@@ -45,7 +45,7 @@ export default async function OrganisationsPage({
         {memberships.map((m) => (
           <li
             key={m.id}
-            className="rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+            className="rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
           >
             <Link href={`/organisations/${m.organization.id}`} className="font-semibold text-white hover:text-blue-300 hover:underline">{m.organization.name}</Link>
             <p className="text-sm text-blue-200">
@@ -60,7 +60,7 @@ export default async function OrganisationsPage({
         ))}
       </ul>
 
-      <div className="mt-10 max-w-md rounded-lg border border-blue-500/30 bg-[#111a3a] p-6">
+      <div className="mt-10 max-w-md rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-6">
         <h2 className="text-xl font-semibold">Créer une organisation</h2>
         <form action={createOrganization} className="mt-4 space-y-4">
           <div>

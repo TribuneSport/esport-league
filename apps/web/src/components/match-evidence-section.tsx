@@ -26,7 +26,7 @@ const LOCKED: string[] = ["VALIDATED", "DISPUTED", "VERIFICATION_NEEDED"];
 const MAX_PER_TEAM = 5;
 
 const inputClass =
-  "w-full rounded-md border border-blue-500/30 bg-[#0a1128] px-3 py-2 text-white outline-none focus:border-blue-400";
+  "w-full rounded-md border border-blue-500/30 bg-[color:var(--el-bg)] px-3 py-2 text-white outline-none focus:border-blue-400";
 const dangerBtn =
   "rounded-md border border-red-500/40 px-2 py-1 text-xs text-red-300 hover:bg-red-500/10";
 
@@ -97,8 +97,8 @@ export async function MatchEvidenceSection({
               key={e.id}
               className={`rounded-lg border p-3 ${
                 e.removedAt
-                  ? "border-gray-600/40 bg-[#0e1531] text-gray-500"
-                  : "border-blue-500/30 bg-[#111a3a]"
+                  ? "border-gray-600/40 bg-[color:var(--el-surface-2)] text-gray-500"
+                  : "border-blue-500/30 bg-[color:var(--el-surface)]"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -140,7 +140,7 @@ export async function MatchEvidenceSection({
           <form
             key={team.id}
             action={addEvidence}
-            className="mt-4 max-w-xl space-y-3 rounded-lg border border-blue-500/30 bg-[#111a3a] p-4"
+            className="mt-4 max-w-xl space-y-3 rounded-lg border border-blue-500/30 bg-[color:var(--el-surface)] p-4"
           >
             <input type="hidden" name="matchId" value={match.id} />
             <input type="hidden" name="teamId" value={team.id} />
