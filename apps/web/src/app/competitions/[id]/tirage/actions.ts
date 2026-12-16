@@ -3,10 +3,15 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { prisma } from "@esport/database";
-import { drawRandomOrder, generateRoundRobin } from "@esport/competition-engine";
+import {
+  drawRandomOrder,
+  generateKnockoutBracket,
+  generateRoundRobin,
+  knockoutRoundName,
+} from "@esport/competition-engine";
 import { requireOrgAdmin } from "@/lib/org";
 
-const LEAGUE_FORMATS: string[] = ["LEAGUE", "LEAGUE_HOME_AWAY"];
+const SUPPORTED_FORMATS: string[] = ["LEAGUE", "LEAGUE_HOME_AWAY", "KNOCKOUT"];
 
 function fail(competitionId: string, message: string): never {
   redirect(
@@ -27,7 +32,7 @@ export async function proposeDraw(formData: FormData) {
   if (competition.status !== "REGISTRATION_CLOSED") {
     fail(competitionId, "Ferme les inscriptions avant de lancer le tirage.");
   }
-  if (!LEAGUE_FORMATS.includes(competition.format)) {
+  if (!SUPPORTED_FORMATS.includes(competition.format)) {
     fail(competitionId, "Le tirage de ce format arrive prochainement.");
   }
 
@@ -93,7 +98,7 @@ export async function validateDraw(formData: FormData) {
   if (competition.status !== "REGISTRATION_CLOSED") {
     fail(competitionId, "Les inscriptions doivent être fermées pour valider le tirage.");
   }
-  if (!LEAGUE_FORMATS.includes(competition.format)) {
+  if (!SUPPORTED_FORMATS.includes(competition.format)) {
     fail(competitionId, "Le tirage de ce format arrive prochainement.");
   }
 
@@ -124,6 +129,75 @@ export async function validateDraw(formData: FormData) {
       competitionId,
       "Les équipes acceptées ont changé depuis ce tirage : relance un nouveau tirage.",
     );
+  }
+
+  if (competition.format === "KNOCKOUT") {
+    const bracket = generateKnockoutBracket(order);
+    const totalRounds = Math.max(...bracket.map((b) => b.round));
+
+    const roundIds = new Map<number, string>();
+    for (let r = 1; r <= totalRounds; r++) roundIds.set(r, randomUUID());
+
+    const keyOf = (round: number, position: number) => `${round}:${position}`;
+    const matchIds = new Map<string, string>();
+    for (const b of bracket) {
+      if (!b.bye) matchIds.set(keyOf(b.round, b.position), randomUUID());
+    }
+    const byes = bracket.filter((b) => b.bye);
+
+    const matchData = bracket
+      .filter((b) => !b.bye)
+      .map((b) => {
+        let homeTeamId = b.home;
+        let awayTeamId = b.away;
+        for (const bye of byes) {
+          if (bye.nextRound === b.round && bye.nextPosition === b.position) {
+            const team = bye.home ?? bye.away;
+            if (bye.nextSlot === "HOME") homeTeamId = team;
+            else awayTeamId = team;
+          }
+        }
+        const nextMatchId =
+          b.nextRound !== null && b.nextPosition !== null
+            ? (matchIds.get(keyOf(b.nextRound, b.nextPosition)) ?? null)
+            : null;
+        return {
+          id: matchIds.get(keyOf(b.round, b.position)) as string,
+          competitionId,
+          roundId: roundIds.get(b.round) as string,
+          homeTeamId,
+          awayTeamId,
+          position: b.position,
+          nextMatchId,
+          nextSlot: b.nextSlot,
+        };
+      });
+
+    await prisma.$transaction([
+      prisma.round.createMany({
+        data: Array.from({ length: totalRounds }, (_, i) => ({
+          id: roundIds.get(i + 1) as string,
+          competitionId,
+          number: i + 1,
+          name: knockoutRoundName(i + 1, totalRounds),
+        })),
+      }),
+      prisma.match.createMany({ data: matchData }),
+      prisma.draw.update({
+        where: { id: draw.id },
+        data: { status: "VALIDATED", validatedAt: new Date() },
+      }),
+      prisma.draw.updateMany({
+        where: { competitionId, status: "PROPOSED", id: { not: draw.id } },
+        data: { status: "DISCARDED" },
+      }),
+      prisma.competition.update({
+        where: { id: competitionId },
+        data: { status: "IN_PROGRESS" },
+      }),
+    ]);
+
+    redirect(`/competitions/${competitionId}/tableau`);
   }
 
   const fixtures = generateRoundRobin(order, competition.format === "LEAGUE_HOME_AWAY");

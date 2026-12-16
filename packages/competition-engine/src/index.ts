@@ -314,3 +314,80 @@ export function computeStandings(
     return { ...row, form: row.form.slice(-5) };
   });
 }
+
+export type BracketMatch = {
+  round: number;
+  position: number;
+  home: string | null;
+  away: string | null;
+  nextRound: number | null;
+  nextPosition: number | null;
+  nextSlot: "HOME" | "AWAY" | null;
+  bye: boolean;
+};
+
+// Ordre des têtes de série dans un tableau : 1 contre le dernier, etc.
+// Pour 8 : 1-8, 4-5, 2-7, 3-6 (les deux meilleures têtes ne se croisent qu'en finale).
+export function seedOrder(size: number): number[] {
+  let order = [1];
+  while (order.length < size) {
+    const n = order.length * 2;
+    order = order.flatMap((s) => [s, n + 1 - s]);
+  }
+  return order;
+}
+
+export function knockoutRoundName(round: number, totalRounds: number): string {
+  const fromEnd = totalRounds - round;
+  if (fromEnd === 0) return "Finale";
+  if (fromEnd === 1) return "Demi-finales";
+  if (fromEnd === 2) return "Quarts de finale";
+  if (fromEnd === 3) return "Huitièmes de finale";
+  if (fromEnd === 4) return "Seizièmes de finale";
+  return `Tour ${round}`;
+}
+
+// Tableau à élimination directe. La première équipe de la liste est la tête de série 1.
+// Quand le nombre d'équipes n'est pas une puissance de 2, les meilleures têtes de série
+// sont exemptées du premier tour (match marqué « bye », sans adversaire).
+export function generateKnockoutBracket(teams: readonly string[]): BracketMatch[] {
+  const n = teams.length;
+  if (n < 2) throw new Error("Il faut au moins 2 équipes.");
+  if (new Set(teams).size !== n) {
+    throw new Error("La liste contient des équipes en double.");
+  }
+
+  let size = 1;
+  while (size < n) size *= 2;
+  const rounds = Math.round(Math.log2(size));
+  const order = seedOrder(size);
+
+  const result: BracketMatch[] = [];
+  for (let r = 1; r <= rounds; r++) {
+    const count = size / Math.pow(2, r);
+    for (let i = 0; i < count; i++) {
+      let home: string | null = null;
+      let away: string | null = null;
+      let bye = false;
+      if (r === 1) {
+        const a = order[2 * i];
+        const b = order[2 * i + 1];
+        home = a <= n ? teams[a - 1] : null;
+        away = b <= n ? teams[b - 1] : null;
+        bye = home === null || away === null;
+      }
+      const last = r === rounds;
+      result.push({
+        round: r,
+        position: i,
+        home,
+        away,
+        nextRound: last ? null : r + 1,
+        nextPosition: last ? null : Math.floor(i / 2),
+        nextSlot: last ? null : i % 2 === 0 ? "HOME" : "AWAY",
+        bye,
+      });
+    }
+  }
+  return result;
+}

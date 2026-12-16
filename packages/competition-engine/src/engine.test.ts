@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { compareReports, computeStandings, drawRandomOrder, generateRoundRobin, shuffle } from "./index.ts";
+import { compareReports, computeStandings, drawRandomOrder, generateKnockoutBracket, generateRoundRobin, knockoutRoundName, seedOrder, shuffle } from "./index.ts";
 
 const teams = (n: number) => Array.from({ length: n }, (_, i) => `T${i + 1}`);
 const pairKey = (a: string, b: string) => [a, b].sort().join("|");
@@ -202,4 +202,79 @@ test("classement : la forme ne garde que les 5 derniers matchs", () => {
   assert.equal(rows[0].teamId, "A");
   assert.equal(rows[0].form.length, 5);
   assert.deepEqual(rows[1].form, ["L", "L", "L", "L", "L"]);
+});
+
+test("tableau : ordre des têtes de série", () => {
+  assert.deepEqual(seedOrder(2), [1, 2]);
+  assert.deepEqual(seedOrder(4), [1, 4, 2, 3]);
+  assert.deepEqual(seedOrder(8), [1, 8, 4, 5, 2, 7, 3, 6]);
+});
+
+test("tableau : noms des tours", () => {
+  assert.equal(knockoutRoundName(3, 3), "Finale");
+  assert.equal(knockoutRoundName(2, 3), "Demi-finales");
+  assert.equal(knockoutRoundName(1, 3), "Quarts de finale");
+  assert.equal(knockoutRoundName(1, 4), "Huitièmes de finale");
+  assert.equal(knockoutRoundName(1, 5), "Seizièmes de finale");
+  assert.equal(knockoutRoundName(1, 6), "Tour 1");
+});
+
+test("tableau : 2 et 4 équipes", () => {
+  const two = generateKnockoutBracket(["A", "B"]);
+  assert.equal(two.length, 1);
+  assert.deepEqual([two[0].home, two[0].away, two[0].bye, two[0].nextRound], ["A", "B", false, null]);
+
+  const four = generateKnockoutBracket(["A", "B", "C", "D"]);
+  assert.equal(four.length, 3);
+  assert.deepEqual([four[0].home, four[0].away], ["A", "D"]);
+  assert.deepEqual([four[1].home, four[1].away], ["B", "C"]);
+  assert.equal(four[2].round, 2);
+});
+
+test("tableau : exemptions pour 5 équipes", () => {
+  const bracket = generateKnockoutBracket(["A", "B", "C", "D", "E"]);
+  const first = bracket.filter((m) => m.round === 1);
+  assert.equal(first.length, 4);
+  assert.equal(first.filter((m) => m.bye).length, 3);
+  assert.equal(bracket.filter((m) => !m.bye).length, 4);
+  const exempt = first.filter((m) => m.bye).map((m) => m.home ?? m.away).sort();
+  assert.deepEqual(exempt, ["A", "B", "C"]);
+});
+
+test("tableau : propriétés pour 2 à 64 équipes", () => {
+  for (let n = 2; n <= 64; n++) {
+    const teams = Array.from({ length: n }, (_, i) => `T${i + 1}`);
+    const bracket = generateKnockoutBracket(teams);
+    assert.equal(bracket.filter((m) => !m.bye).length, n - 1, `matchs réels pour n=${n}`);
+
+    const first = bracket.filter((m) => m.round === 1);
+    const seen = first.flatMap((m) => [m.home, m.away]).filter((x) => x !== null);
+    assert.equal(seen.length, n);
+    assert.equal(new Set(seen).size, n);
+    assert.ok(first.every((m) => m.home !== null || m.away !== null));
+
+    const rounds = Math.max(...bracket.map((m) => m.round));
+    for (const m of bracket) {
+      if (m.round === rounds) {
+        assert.equal(m.nextRound, null);
+        continue;
+      }
+      assert.equal(m.nextRound, m.round + 1);
+      assert.equal(m.nextPosition, Math.floor(m.position / 2));
+      assert.equal(m.nextSlot, m.position % 2 === 0 ? "HOME" : "AWAY");
+    }
+    for (let r = 2; r <= rounds; r++) {
+      for (const m of bracket.filter((x) => x.round === r)) {
+        const feeders = bracket.filter((x) => x.nextRound === r && x.nextPosition === m.position);
+        assert.equal(feeders.length, 2);
+        assert.deepEqual(feeders.map((f) => f.nextSlot).sort(), ["AWAY", "HOME"]);
+      }
+    }
+  }
+});
+
+test("tableau : erreurs", () => {
+  assert.throws(() => generateKnockoutBracket(["A"]));
+  assert.throws(() => generateKnockoutBracket([]));
+  assert.throws(() => generateKnockoutBracket(["A", "A", "B"]));
 });

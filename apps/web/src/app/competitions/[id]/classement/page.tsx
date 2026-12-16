@@ -78,7 +78,7 @@ export default async function ClassementPage({
 
       {!isLeague && (
         <p className="mt-6 text-gray-400">
-          Le classement des coupes à élimination directe arrive prochainement.
+          Une coupe à élimination directe se suit sur son tableau, pas sur un classement.
         </p>
       )}
 

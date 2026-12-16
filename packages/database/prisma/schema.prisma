@@ -397,12 +397,17 @@ model Match {
   goals             MatchGoal[]
   decisions         MatchDecision[]
   evidence          MatchEvidence[]
+  nextMatchId       String?
+  nextSlot          GoalSide?
+  nextMatch         Match?          @relation("MatchProgression", fields: [nextMatchId], references: [id], onDelete: SetNull)
+  previousMatches   Match[]         @relation("MatchProgression")
 
   @@index([competitionId])
   @@index([roundId])
   @@index([homeTeamId])
   @@index([awayTeamId])
   @@index([status, scheduledAt])
+  @@index([nextMatchId])
 }
 
 enum ProposalStatus {

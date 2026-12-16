@@ -6,10 +6,14 @@ import { compareReports } from "@esport/competition-engine";
 import { requireUser } from "@/lib/session";
 import { requireOrgAdmin } from "@/lib/org";
 import { getValidationRules, parseResultForm } from "@/lib/match-form";
+import { advanceWinner, checkWinnerChange } from "@/lib/knockout";
 
 function fail(matchId: string, message: string): never {
   redirect(`/matchs/${matchId}?erreur=${encodeURIComponent(message)}#resultat`);
 }
+
+const KNOCKOUT_TIE_MESSAGE =
+  "Un match à élimination directe ne peut pas finir sur une égalité : saisis le score final, prolongation et tirs au but compris.";
 
 const REPORTABLE: string[] = [
   "SCHEDULED",
@@ -84,6 +88,7 @@ async function evaluateMatch(matchId: string) {
         data: { matchId, action: "AUTO_VALIDATED" },
       }),
     ]);
+    await advanceWinner(matchId);
     return;
   }
 
@@ -155,6 +160,13 @@ export async function submitReport(formData: FormData) {
   const parsed = parseResultForm(formData, rules, homePlayers, awayPlayers);
   if (!parsed.ok) fail(matchId, parsed.error);
 
+  if (
+    match.competition.format === "KNOCKOUT" &&
+    parsed.homeScore === parsed.awayScore
+  ) {
+    fail(matchId, KNOCKOUT_TIE_MESSAGE);
+  }
+
   const goalsData = parsed.goals.map((g) => ({
     side: g.side,
     playerId: g.playerId,
@@ -218,6 +230,14 @@ export async function resolveMatch(formData: FormData) {
   const parsed = parseResultForm(formData, rules, homePlayers, awayPlayers);
   if (!parsed.ok) fail(matchId, parsed.error);
 
+  if (match.competition.format === "KNOCKOUT") {
+    if (parsed.homeScore === parsed.awayScore) {
+      fail(matchId, KNOCKOUT_TIE_MESSAGE);
+    }
+    const blocked = await checkWinnerChange(matchId, parsed.homeScore, parsed.awayScore);
+    if (blocked) fail(matchId, blocked);
+  }
+
   await prisma.$transaction([
     prisma.match.update({
       where: { id: matchId },
@@ -252,6 +272,8 @@ export async function resolveMatch(formData: FormData) {
       },
     }),
   ]);
+
+  await advanceWinner(matchId);
 
   redirect(`/matchs/${matchId}#resultat`);
 }

@@ -104,6 +104,14 @@ export default async function CompetitionPage({
           >
             Classement
           </Link>
+          {competition.format === "KNOCKOUT" && (
+            <Link
+              href={`/competitions/${competition.id}/tableau`}
+              className="inline-block rounded-md bg-blue-500 px-4 py-2 text-sm font-semibold hover:bg-blue-400"
+            >
+              Voir le tableau
+            </Link>
+          )}
         </div>
       )}
 

@@ -7,7 +7,7 @@ import {
 
 type CompetitionLite = { id: string; status: string; format: string };
 
-const SUPPORTED: string[] = ["LEAGUE", "LEAGUE_HOME_AWAY"];
+const SUPPORTED: string[] = ["LEAGUE", "LEAGUE_HOME_AWAY", "KNOCKOUT"];
 
 const primaryBtn =
   "rounded-md bg-blue-500 px-4 py-2 text-sm font-semibold hover:bg-blue-400";
