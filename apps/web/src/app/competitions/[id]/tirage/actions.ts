@@ -10,6 +10,7 @@ import {
   knockoutRoundName,
 } from "@esport/competition-engine";
 import { requireOrgAdmin } from "@/lib/org";
+import { notifyTeams } from "@/lib/notifications";
 
 const SUPPORTED_FORMATS: string[] = ["LEAGUE", "LEAGUE_HOME_AWAY", "KNOCKOUT"];
 
@@ -197,6 +198,12 @@ export async function validateDraw(formData: FormData) {
       }),
     ]);
 
+    await notifyTeams(order, {
+      type: "DRAW_DONE",
+      title: "Tirage au sort effectué",
+      body: `${competition.name} : le tableau est disponible.`,
+      href: `/competitions/${competitionId}/tableau`,
+    });
     redirect(`/competitions/${competitionId}/tableau`);
   }
 
@@ -237,5 +244,11 @@ export async function validateDraw(formData: FormData) {
     }),
   ]);
 
+  await notifyTeams(order, {
+    type: "DRAW_DONE",
+    title: "Tirage au sort effectué",
+    body: `${competition.name} : le calendrier est disponible.`,
+    href: `/competitions/${competitionId}/calendrier`,
+  });
   redirect(`/competitions/${competitionId}/calendrier`);
 }

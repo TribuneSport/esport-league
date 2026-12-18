@@ -3,6 +3,7 @@ import { getSession } from "@/lib/session";
 import { SiteNav } from "@/components/site-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Avatar } from "@/components/avatar";
+import { NotificationBell } from "@/components/notification-bell";
 
 export async function SiteHeader() {
   const session = await getSession();
@@ -35,6 +36,7 @@ export async function SiteHeader() {
         <div className="flex items-center gap-3 text-sm">
           {session ? (
             <>
+              <NotificationBell userId={session.user.id} />
               <span className="flex items-center gap-2 text-gray-300">
                 <Avatar name={session.user.name} size={28} />
                 <strong className="hidden sm:inline">{session.user.name}</strong>

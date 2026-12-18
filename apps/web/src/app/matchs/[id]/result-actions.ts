@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/session";
 import { requireOrgAdmin } from "@/lib/org";
 import { getValidationRules, parseResultForm } from "@/lib/match-form";
 import { advanceWinner, checkWinnerChange } from "@/lib/knockout";
+import { matchLabel, notifyOrgAdmins, notifyTeams } from "@/lib/notifications";
 
 function fail(matchId: string, message: string): never {
   redirect(`/matchs/${matchId}?erreur=${encodeURIComponent(message)}#resultat`);
@@ -41,6 +42,15 @@ async function evaluateMatch(matchId: string) {
   const awayReport = match.reports.find((r) => r.teamId === match.awayTeamId);
 
   if (!homeReport || !awayReport) {
+    if (homeReport || awayReport) {
+      await notifyTeams([homeReport ? match.awayTeamId : match.homeTeamId], {
+        type: "RESULT_REPORTED",
+        title: "Ton adversaire a déclaré le score",
+        body: `${await matchLabel(matchId)} : déclare ton résultat pour validation.`,
+        href: `/matchs/${matchId}#resultat`,
+        captainsOnly: true,
+      });
+    }
     if (match.status === "SCHEDULED") {
       await prisma.match.update({
         where: { id: matchId },
@@ -89,6 +99,12 @@ async function evaluateMatch(matchId: string) {
       }),
     ]);
     await advanceWinner(matchId);
+    await notifyTeams([match.homeTeamId, match.awayTeamId], {
+      type: "RESULT_VALIDATED",
+      title: "Résultat validé",
+      body: await matchLabel(matchId, true),
+      href: `/matchs/${matchId}`,
+    });
     return;
   }
 
@@ -103,6 +119,18 @@ async function evaluateMatch(matchId: string) {
         },
       }),
     ]);
+
+    const content = {
+      type: next === "DISPUTED" ? "RESULT_DISPUTED" : "RESULT_VERIFICATION",
+      title: next === "DISPUTED" ? "Scores différents : litige" : "Vérification nécessaire",
+      body: `${await matchLabel(matchId)} : à examiner par l’organisateur.`,
+      href: `/matchs/${matchId}#resultat`,
+    };
+    await notifyTeams([match.homeTeamId, match.awayTeamId], {
+      ...content,
+      captainsOnly: true,
+    });
+    await notifyOrgAdmins(match.competition.organizationId, content);
   }
 }
 
@@ -274,6 +302,14 @@ export async function resolveMatch(formData: FormData) {
   ]);
 
   await advanceWinner(matchId);
+
+  await notifyTeams([match.homeTeamId, match.awayTeamId], {
+    type: "RESULT_VALIDATED",
+    title: "Résultat fixé par l’organisateur",
+    body: await matchLabel(matchId, true),
+    href: `/matchs/${matchId}`,
+    exceptUserId: user.id,
+  });
 
   redirect(`/matchs/${matchId}#resultat`);
 }

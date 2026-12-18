@@ -5,6 +5,7 @@ import { prisma } from "@esport/database";
 import { requireUser } from "@/lib/session";
 import { requireOrgAdmin } from "@/lib/org";
 import { effectiveTeamLimits } from "@/lib/limits";
+import { notifyOrgAdmins, notifyTeams, teamName } from "@/lib/notifications";
 
 function fail(competitionId: string, message: string): never {
   redirect(
@@ -107,6 +108,15 @@ export async function requestRegistration(formData: FormData) {
     });
   }
 
+  await notifyOrgAdmins(competition.organizationId, {
+    type: "REGISTRATION_REQUESTED",
+    title:
+      status === "WAITLISTED" ? "Équipe en liste d’attente" : "Nouvelle demande d’inscription",
+    body: `${team.name} → ${competition.name}`,
+    href: `/competitions/${competitionId}`,
+    exceptUserId: user.id,
+  });
+
   redirect(`/competitions/${competitionId}`);
 }
 
@@ -156,6 +166,14 @@ export async function respondToRegistration(formData: FormData) {
     fail(competitionId, "Décision inconnue.");
   }
 
+  await notifyTeams([registration.teamId], {
+    type: decision === "ACCEPT" ? "REGISTRATION_ACCEPTED" : "REGISTRATION_REFUSED",
+    title: decision === "ACCEPT" ? "Inscription acceptée" : "Inscription refusée",
+    body: `${await teamName(registration.teamId)} · ${registration.competition.name}`,
+    href: `/competitions/${competitionId}`,
+    exceptUserId: user.id,
+  });
+
   redirect(`/competitions/${competitionId}`);
 }
 
@@ -191,6 +209,14 @@ export async function withdrawRegistration(formData: FormData) {
   await prisma.competitionRegistration.update({
     where: { id: registration.id },
     data: { status: "WITHDRAWN", decidedAt: new Date() },
+  });
+
+  await notifyOrgAdmins(registration.competition.organizationId, {
+    type: "REGISTRATION_WITHDRAWN",
+    title: "Équipe retirée",
+    body: `${await teamName(registration.teamId)} s’est retirée de ${registration.competition.name}`,
+    href: `/competitions/${competitionId}`,
+    exceptUserId: user.id,
   });
 
   redirect(`/competitions/${competitionId}`);

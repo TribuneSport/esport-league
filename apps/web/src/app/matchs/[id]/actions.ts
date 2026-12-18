@@ -6,6 +6,7 @@ import { prisma } from "@esport/database";
 import { requireUser } from "@/lib/session";
 import { requireOrgAdmin } from "@/lib/org";
 import { parseParisLocal } from "@/lib/datetime";
+import { formatParis, matchLabel, notifyTeams } from "@/lib/notifications";
 
 function fail(matchId: string, message: string): never {
   redirect(`/matchs/${matchId}?erreur=${encodeURIComponent(message)}`);
@@ -104,6 +105,19 @@ export async function proposeSlots(formData: FormData) {
     })),
   });
 
+  const otherTeamId =
+    proposerTeamId === match.homeTeamId ? match.awayTeamId : match.homeTeamId;
+  if (otherTeamId) {
+    await notifyTeams([otherTeamId], {
+      type: "SLOTS_PROPOSED",
+      title: "Créneaux proposés",
+      body: `${await matchLabel(matchId)} : choisis un créneau.`,
+      href: `/matchs/${matchId}`,
+      captainsOnly: true,
+      exceptUserId: user.id,
+    });
+  }
+
   redirect(`/matchs/${matchId}`);
 }
 
@@ -140,6 +154,15 @@ export async function chooseSlot(formData: FormData) {
     }),
   ]);
 
+  await notifyTeams([proposal.proposedByTeamId], {
+    type: "SLOT_CHOSEN",
+    title: "Créneau choisi : à confirmer",
+    body: `${await matchLabel(match.id)} · ${formatParis(proposal.startsAt)}`,
+    href: `/matchs/${match.id}`,
+    captainsOnly: true,
+    exceptUserId: user.id,
+  });
+
   redirect(`/matchs/${match.id}`);
 }
 
@@ -164,6 +187,15 @@ export async function rejectAllSlots(formData: FormData) {
   await prisma.matchProposal.updateMany({
     where: { matchId, status: "OPEN" },
     data: { status: "REJECTED" },
+  });
+
+  await notifyTeams([proposerTeamId], {
+    type: "SLOTS_REJECTED",
+    title: "Créneaux refusés",
+    body: `${await matchLabel(matchId)} : propose d’autres créneaux.`,
+    href: `/matchs/${matchId}`,
+    captainsOnly: true,
+    exceptUserId: user.id,
   });
 
   redirect(`/matchs/${matchId}`);
@@ -216,9 +248,20 @@ export async function confirmSlot(formData: FormData) {
     }),
     prisma.match.update({
       where: { id: match.id },
-      data: { scheduledAt: proposal.startsAt, status: "SCHEDULED" },
+      data: { scheduledAt: proposal.startsAt, status: "SCHEDULED", reminderSentAt: null },
     }),
   ]);
+
+  await notifyTeams(
+    [match.homeTeamId, match.awayTeamId].filter((id): id is string => Boolean(id)),
+    {
+      type: "MATCH_SCHEDULED",
+      title: "Match programmé",
+      body: `${await matchLabel(match.id)} · ${formatParis(proposal.startsAt)}`,
+      href: `/matchs/${match.id}`,
+      exceptUserId: user.id,
+    },
+  );
 
   redirect(`/matchs/${match.id}`);
 }
@@ -241,6 +284,19 @@ export async function declineChoice(formData: FormData) {
     where: { id: proposal.id },
     data: { status: "REJECTED" },
   });
+
+  const responderId =
+    proposal.proposedByTeamId === match.homeTeamId ? match.awayTeamId : match.homeTeamId;
+  if (responderId) {
+    await notifyTeams([responderId], {
+      type: "SLOT_DECLINED",
+      title: "Créneau refusé par l’équipe adverse",
+      body: `${await matchLabel(match.id)} : un nouveau créneau est à trouver.`,
+      href: `/matchs/${match.id}`,
+      captainsOnly: true,
+      exceptUserId: user.id,
+    });
+  }
 
   redirect(`/matchs/${match.id}`);
 }
@@ -267,9 +323,19 @@ export async function setDateByOrganizer(formData: FormData) {
     }),
     prisma.match.update({
       where: { id: matchId },
-      data: { scheduledAt: date, status: "SCHEDULED" },
+      data: { scheduledAt: date, status: "SCHEDULED", reminderSentAt: null },
     }),
   ]);
+
+  await notifyTeams(
+    [match.homeTeamId, match.awayTeamId].filter((id): id is string => Boolean(id)),
+    {
+      type: "MATCH_SCHEDULED",
+      title: "Date fixée par l’organisateur",
+      body: `${await matchLabel(matchId)} · ${formatParis(date)}`,
+      href: `/matchs/${matchId}`,
+    },
+  );
 
   redirect(`/matchs/${matchId}`);
 }
@@ -296,6 +362,16 @@ export async function clearDateByOrganizer(formData: FormData) {
       data: { scheduledAt: null, status: "TO_SCHEDULE" },
     }),
   ]);
+
+  await notifyTeams(
+    [match.homeTeamId, match.awayTeamId].filter((id): id is string => Boolean(id)),
+    {
+      type: "MATCH_UNSCHEDULED",
+      title: "Date annulée par l’organisateur",
+      body: `${await matchLabel(matchId)} : le match est à reprogrammer.`,
+      href: `/matchs/${matchId}`,
+    },
+  );
 
   redirect(`/matchs/${matchId}`);
 }

@@ -1,4 +1,5 @@
 import { prisma, Prisma } from "@esport/database";
+import { matchLabel, notifyTeams } from "@/lib/notifications";
 
 type Scored = {
   homeTeamId: string | null;
@@ -80,4 +81,15 @@ export async function advanceWinner(matchId: string): Promise<void> {
       data: { status: "CANCELLED" },
     }),
   ]);
+
+  const homeId = match.nextSlot === "HOME" ? winner : next.homeTeamId;
+  const awayId = match.nextSlot === "HOME" ? next.awayTeamId : winner;
+  if (homeId && awayId) {
+    await notifyTeams([homeId, awayId], {
+      type: "OPPONENT_KNOWN",
+      title: current ? "Adversaire modifié" : "Ton adversaire est connu",
+      body: await matchLabel(next.id),
+      href: `/matchs/${next.id}`,
+    });
+  }
 }
