@@ -129,6 +129,21 @@ export function AuthForm({ mode, discordEnabled }: Props) {
 
         {error && <p className="text-sm text-red-400">{error}</p>}
 
+        {isRegister && (
+          <p className="text-xs text-gray-400">
+            En créant un compte, tu confirmes avoir au moins 15 ans (ou l’accord d’un parent)
+            et tu acceptes les{" "}
+            <Link href="/cgu" className="text-blue-300 underline">
+              conditions d’utilisation
+            </Link>{" "}
+            et la{" "}
+            <Link href="/confidentialite" className="text-blue-300 underline">
+              politique de confidentialité
+            </Link>
+            .
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={loading}
