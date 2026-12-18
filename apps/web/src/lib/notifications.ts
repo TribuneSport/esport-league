@@ -1,4 +1,5 @@
 import { prisma } from "@esport/database";
+import { sendPush } from "@/lib/push";
 
 export type NotificationContent = {
   type: string;
@@ -30,6 +31,7 @@ async function insert(
       href: content.href ?? null,
     })),
   });
+  await sendPush(ids, { title: content.title, body: content.body, href: content.href });
 }
 
 /** Prévient les joueurs (ou seulement les capitaines) d'une ou plusieurs équipes. */

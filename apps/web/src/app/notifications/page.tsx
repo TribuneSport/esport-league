@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/session";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { formatParis } from "@/lib/notifications";
 import { markAllRead } from "./actions";
+import { PushToggle } from "@/components/push-toggle";
 
 export const metadata = { title: "Notifications · Esport League" };
 
@@ -36,6 +37,8 @@ export default async function NotificationsPage() {
           </form>
         )}
       </div>
+
+      <PushToggle publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
 
       {notifications.length === 0 ? (
         <p className="rounded-xl border border-blue-500/20 bg-[color:var(--el-surface-2)] p-6 text-gray-400">
