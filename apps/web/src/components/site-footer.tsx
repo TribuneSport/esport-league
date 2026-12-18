@@ -49,7 +49,21 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-blue-500/10 py-4 text-center text-xs text-gray-500">
+      <div className="border-t border-blue-500/10 px-6 py-4 text-center text-xs text-gray-500">
+        <nav
+          aria-label="Informations légales"
+          className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1"
+        >
+          <Link href="/mentions-legales" className="hover:text-white">
+            Mentions légales
+          </Link>
+          <Link href="/cgu" className="hover:text-white">
+            Conditions d’utilisation
+          </Link>
+          <Link href="/confidentialite" className="hover:text-white">
+            Confidentialité
+          </Link>
+        </nav>
         © Esport League. Tous droits réservés.
       </div>
     </footer>
